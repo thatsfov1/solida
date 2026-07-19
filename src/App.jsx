@@ -3,6 +3,7 @@ import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
 import ConnectWallet from './components/ConnectWallet'
+import StablecoinBalances from './components/StablecoinBalances'
 import './App.css'
 
 function App() {
@@ -13,6 +14,8 @@ function App() {
       <header id="wallet-bar">
         <ConnectWallet />
       </header>
+
+      <StablecoinBalances />
 
       <section id="center">
         <div className="hero">
