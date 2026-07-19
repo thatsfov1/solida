@@ -11,6 +11,12 @@ export interface StablecoinConfig {
 
 export const stablecoinChainId = sepolia.id
 
+export const sepoliaExplorerBaseUrl = 'https://sepolia.etherscan.io'
+
+export function getExplorerTxUrl(txHash: string): string {
+  return `${sepoliaExplorerBaseUrl}/tx/${txHash}`
+}
+
 // Stablecoin balances are only wired up for Sepolia (the development network).
 // These are the underlying tokens of the Aave v3 Sepolia testnet market
 // (TestnetMintableERC20), not the tokens' respective official issuers -

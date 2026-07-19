@@ -156,6 +156,111 @@
   color: var(--text-h);
 }
 
+.transfer {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.transfer-title {
+  font-size: 18px;
+  color: var(--text-h);
+  margin: 0 0 12px;
+}
+
+.transfer-message {
+  font-size: 14px;
+  color: var(--text);
+  margin: 0;
+}
+
+.transfer-message--warning {
+  color: #e5484d;
+}
+
+.transfer-message--error {
+  color: #e5484d;
+  margin-top: 12px;
+}
+
+.transfer-message--success {
+  color: var(--text-h);
+  margin-top: 12px;
+
+  a {
+    color: var(--accent);
+  }
+}
+
+.transfer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.transfer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+
+  label {
+    color: var(--text);
+  }
+
+  select,
+  input {
+    font: inherit;
+    font-size: 15px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-h);
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}
+
+.transfer-field-error {
+  font-size: 13px;
+  color: #e5484d;
+  margin: 0;
+}
+
+.transfer-submit {
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.3s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;

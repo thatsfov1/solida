@@ -4,6 +4,7 @@ import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
 import ConnectWallet from './components/ConnectWallet'
 import StablecoinBalances from './components/StablecoinBalances'
+import TransferForm from './components/TransferForm'
 import './App.css'
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
       </header>
 
       <StablecoinBalances />
+      <TransferForm />
 
       <section id="center">
         <div className="hero">
