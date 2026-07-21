@@ -261,6 +261,240 @@
   }
 }
 
+.aave,
+.aave-form {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.aave-title,
+.aave-form-title {
+  font-size: 18px;
+  color: var(--text-h);
+  margin: 0 0 12px;
+}
+
+.aave-message {
+  font-size: 14px;
+  color: var(--text);
+  margin: 0;
+}
+
+.aave-message--warning {
+  color: #e5484d;
+}
+
+.aave-message--error {
+  color: #e5484d;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.aave-message--success {
+  color: var(--text-h);
+  margin-top: 12px;
+
+  a {
+    color: var(--accent);
+  }
+}
+
+.aave-retry {
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  border-radius: 6px;
+  padding: 2px 10px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+}
+
+.aave-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.aave-token {
+  display: flex;
+  flex-direction: column;
+}
+
+.aave-symbol {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.aave-name {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.aave-amount {
+  text-align: right;
+  font-family: var(--mono);
+  color: var(--text-h);
+}
+
+.aave-unavailable {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  font-style: italic;
+}
+
+.aave-note {
+  font-size: 12px;
+  color: var(--text);
+  margin: 16px 0 0;
+  text-align: left;
+}
+
+.aave-mode-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.aave-mode {
+  flex: 1;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.3s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.aave-mode--active {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: transparent;
+}
+
+.aave-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aave-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+
+  label {
+    color: var(--text);
+  }
+
+  select,
+  input[type='text'] {
+    font: inherit;
+    font-size: 15px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-h);
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+}
+
+.aave-field--checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.aave-field-error {
+  font-size: 13px;
+  color: #e5484d;
+  margin: 0;
+}
+
+.aave-hint {
+  font-size: 12px;
+  color: var(--text);
+  margin: 0 0 12px;
+  text-align: left;
+}
+
+.aave-submit {
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.3s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;

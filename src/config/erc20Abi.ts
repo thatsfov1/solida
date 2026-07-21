@@ -22,3 +22,31 @@ export const erc20TransferAbi = [
     outputs: [{ name: '', type: 'bool' }],
   },
 ] as const
+
+// Minimal ERC-20 allowance interface: only what the Aave approval flow needs.
+export const erc20AllowanceAbi = [
+  {
+    type: 'function',
+    name: 'allowance',
+    stateMutability: 'view',
+    inputs: [
+      { name: 'owner', type: 'address' },
+      { name: 'spender', type: 'address' },
+    ],
+    outputs: [{ name: '', type: 'uint256' }],
+  },
+] as const
+
+// Minimal ERC-20 approve interface: only what the Aave supply flow needs.
+export const erc20ApproveAbi = [
+  {
+    type: 'function',
+    name: 'approve',
+    stateMutability: 'nonpayable',
+    inputs: [
+      { name: 'spender', type: 'address' },
+      { name: 'amount', type: 'uint256' },
+    ],
+    outputs: [{ name: '', type: 'bool' }],
+  },
+] as const

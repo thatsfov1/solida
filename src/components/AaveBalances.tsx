@@ -1,0 +1,125 @@
+import { useConnection } from 'wagmi'
+import { getAaveReserve } from '../config/aave'
+import { sepoliaStablecoins, stablecoinChainId } from '../config/tokens'
+import { useAaveReserveData } from '../hooks/useAaveReserveData'
+import { useStablecoinBalances } from '../hooks/useStablecoinBalances'
+import { formatTokenAmount } from '../utils/formatTokenAmount'
+
+function AaveBalances() {
+  const { isConnected } = useConnection()
+  const {
+    balances: walletBalances,
+    isWrongNetwork,
+    isLoading: isWalletLoading,
+    isError: isWalletError,
+    refetch: refetchWallet,
+  } = useStablecoinBalances()
+  const {
+    reserves,
+    isLoading: isAaveLoading,
+    isError: isAaveError,
+    refetch: refetchAave,
+  } = useAaveReserveData()
+
+  if (!isConnected) {
+    return (
+      <section className="aave">
+        <p className="aave-message">Connect your wallet to view Aave staking balances.</p>
+      </section>
+    )
+  }
+
+  if (isWrongNetwork) {
+    return (
+      <section className="aave">
+        <p className="aave-message aave-message--warning">
+          Aave staking is only available on Sepolia (chain {stablecoinChainId}). Switch networks to
+          view it.
+        </p>
+      </section>
+    )
+  }
+
+  const isLoading = isWalletLoading || isAaveLoading
+  const isError = isWalletError || isAaveError
+
+  return (
+    <section className="aave">
+      <h2 className="aave-title">Aave Staking</h2>
+      {isError && (
+        <p className="aave-message aave-message--error">
+          Could not load Aave data.{' '}
+          <button
+            type="button"
+            className="aave-retry"
+            onClick={() => {
+              refetchWallet()
+              refetchAave()
+            }}
+          >
+            Retry
+          </button>
+        </p>
+      )}
+      <table className="aave-table">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Wallet balance</th>
+            <th>Supplied (aToken)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sepoliaStablecoins.map((token) => {
+            const reserve = getAaveReserve(token.symbol)
+            const walletEntry = walletBalances.find((entry) => entry.token.address === token.address)
+            const reserveEntry = reserve
+              ? reserves.find((entry) => entry.reserve.symbol === token.symbol)
+              : undefined
+
+            return (
+              <tr key={token.address}>
+                <td>
+                  <div className="aave-token">
+                    <span className="aave-symbol">{token.symbol}</span>
+                    <span className="aave-name">{token.name}</span>
+                  </div>
+                </td>
+                <td className="aave-amount">
+                  {walletEntry?.isError
+                    ? 'Error'
+                    : isLoading && walletEntry?.balance === undefined
+                      ? 'Loading…'
+                      : walletEntry?.balance !== undefined
+                        ? formatTokenAmount(walletEntry.balance, token.decimals)
+                        : '—'}
+                </td>
+                <td className="aave-amount">
+                  {!reserve ? (
+                    <span className="aave-unavailable">Not available on Aave Sepolia</span>
+                  ) : reserveEntry?.isError ? (
+                    'Error'
+                  ) : isLoading && reserveEntry?.aTokenBalance === undefined ? (
+                    'Loading…'
+                  ) : reserveEntry?.aTokenBalance !== undefined ? (
+                    formatTokenAmount(reserveEntry.aTokenBalance, token.decimals)
+                  ) : (
+                    '—'
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <p className="aave-note">
+        Supplied balances include accrued interest: an aToken balance is a single rebasing figure
+        representing principal plus yield, not two separate numbers. Splitting out interest earned
+        would require indexing each wallet&apos;s historical supply and withdraw events, which this
+        frontend-only app does not do, so only the current combined balance is shown.
+      </p>
+    </section>
+  )
+}
+
+export default AaveBalances

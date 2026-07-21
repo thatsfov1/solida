@@ -2,6 +2,8 @@ import { useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
+import AaveBalances from './components/AaveBalances'
+import AaveSupplyWithdrawForm from './components/AaveSupplyWithdrawForm'
 import ConnectWallet from './components/ConnectWallet'
 import StablecoinBalances from './components/StablecoinBalances'
 import TransferForm from './components/TransferForm'
@@ -18,6 +20,8 @@ function App() {
 
       <StablecoinBalances />
       <TransferForm />
+      <AaveBalances />
+      <AaveSupplyWithdrawForm />
 
       <section id="center">
         <div className="hero">
