@@ -1,0 +1,33 @@
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #7a7086;
+  --text-h: #1c1024;
+  --border: #ece6f5;
+  --danger: #e5484d;
+
+  --accent: #a63ffb;
+  --accent-2: #ff5fa8;
+  --accent-bg: rgba(166, 63, 251, 0.08);
+  --accent-border: rgba(166, 63, 251, 0.4);
+  --accent-gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
+
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --radius: 8px;
+  --panel-max: 560px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #150b1e;
+    --surface: #1c1027;
+    --text: #a99cb8;
+    --text-h: #f6f1fb;
+    --border: #322340;
+    --accent: #c885ff;
+    --accent-2: #ff7fbf;
+    --accent-bg: rgba(200, 133, 255, 0.12);
+    --accent-border: rgba(200, 133, 255, 0.4);
+  }
+}

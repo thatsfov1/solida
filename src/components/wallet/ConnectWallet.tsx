@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useWeb3Modal } from '@web3modal/wagmi/react'
 import { useConnection, useDisconnect, useSwitchChain } from 'wagmi'
-import { chains, isSupportedChainId } from '../config/web3'
+import { chains, isSupportedChainId } from '../../config/web3'
+import '../ui/Panel.css'
+import './ConnectWallet.css'
 
 function shortenAddress(address: string): string {
   return `${address.slice(0, 6)}...${address.slice(-4)}`
@@ -27,11 +29,11 @@ function ConnectWallet() {
 
   if (!isConnected) {
     return (
-      <div className="wallet">
-        <button type="button" className="wallet-connect" onClick={handleConnect} disabled={isConnecting}>
+      <div className="wallet-bar">
+        <button type="button" className="btn" onClick={handleConnect} disabled={isConnecting}>
           {isConnecting ? 'Connecting…' : 'Connect Wallet'}
         </button>
-        {connectError && <p className="wallet-error">{connectError}</p>}
+        {connectError && <p className="panel-message panel-message--error">{connectError}</p>}
       </div>
     )
   }
@@ -40,7 +42,7 @@ function ConnectWallet() {
   const supported = chainId !== undefined && isSupportedChainId(chainId)
 
   return (
-    <div className="wallet">
+    <div className="wallet-bar">
       <div className="wallet-info">
         <span className="wallet-address">{address ? shortenAddress(address) : ''}</span>
         <span className={supported ? 'wallet-network' : 'wallet-network wallet-network--unsupported'}>
@@ -50,14 +52,14 @@ function ConnectWallet() {
       {!supported && (
         <button
           type="button"
-          className="wallet-switch"
+          className="btn--ghost"
           onClick={() => switchChain({ chainId: chains[0].id })}
           disabled={isSwitching}
         >
           {isSwitching ? 'Switching…' : `Switch to ${chains[0].name}`}
         </button>
       )}
-      <button type="button" className="wallet-disconnect" onClick={() => disconnect()}>
+      <button type="button" className="btn--ghost" onClick={() => disconnect()}>
         Disconnect
       </button>
     </div>

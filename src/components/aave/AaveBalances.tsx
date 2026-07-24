@@ -1,9 +1,10 @@
 import { useConnection } from 'wagmi'
-import { getAaveReserve } from '../config/aave'
-import { sepoliaStablecoins, stablecoinChainId } from '../config/tokens'
-import { useAaveReserveData } from '../hooks/useAaveReserveData'
-import { useStablecoinBalances } from '../hooks/useStablecoinBalances'
-import { formatTokenAmount } from '../utils/formatTokenAmount'
+import { getAaveReserve } from '../../config/aave'
+import { sepoliaStablecoins, stablecoinChainId } from '../../config/tokens'
+import { useAaveReserveData } from '../../hooks/useAaveReserveData'
+import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
+import { formatTokenAmount } from '../../utils/formatTokenAmount'
+import '../ui/Panel.css'
 
 function AaveBalances() {
   const { isConnected } = useConnection()
@@ -23,16 +24,16 @@ function AaveBalances() {
 
   if (!isConnected) {
     return (
-      <section className="aave">
-        <p className="aave-message">Connect your wallet to view Aave staking balances.</p>
+      <section className="panel">
+        <p className="panel-message">Connect your wallet to view Aave staking balances.</p>
       </section>
     )
   }
 
   if (isWrongNetwork) {
     return (
-      <section className="aave">
-        <p className="aave-message aave-message--warning">
+      <section className="panel">
+        <p className="panel-message panel-message--warning">
           Aave staking is only available on Sepolia (chain {stablecoinChainId}). Switch networks to
           view it.
         </p>
@@ -44,14 +45,14 @@ function AaveBalances() {
   const isError = isWalletError || isAaveError
 
   return (
-    <section className="aave">
-      <h2 className="aave-title">Aave Staking</h2>
+    <section className="panel">
+      <h2 className="panel-title">Aave Staking</h2>
       {isError && (
-        <p className="aave-message aave-message--error">
+        <p className="panel-message panel-message--error">
           Could not load Aave data.{' '}
           <button
             type="button"
-            className="aave-retry"
+            className="btn--ghost"
             onClick={() => {
               refetchWallet()
               refetchAave()
@@ -61,7 +62,7 @@ function AaveBalances() {
           </button>
         </p>
       )}
-      <table className="aave-table">
+      <table className="table">
         <thead>
           <tr>
             <th>Token</th>
@@ -80,12 +81,12 @@ function AaveBalances() {
             return (
               <tr key={token.address}>
                 <td>
-                  <div className="aave-token">
-                    <span className="aave-symbol">{token.symbol}</span>
-                    <span className="aave-name">{token.name}</span>
+                  <div className="token">
+                    <span className="token-symbol">{token.symbol}</span>
+                    <span className="token-name">{token.name}</span>
                   </div>
                 </td>
-                <td className="aave-amount">
+                <td className="amount">
                   {walletEntry?.isError
                     ? 'Error'
                     : isLoading && walletEntry?.balance === undefined
@@ -94,9 +95,9 @@ function AaveBalances() {
                         ? formatTokenAmount(walletEntry.balance, token.decimals)
                         : '—'}
                 </td>
-                <td className="aave-amount">
+                <td className="amount">
                   {!reserve ? (
-                    <span className="aave-unavailable">Not available on Aave Sepolia</span>
+                    <span className="amount--muted">Not available on Aave Sepolia</span>
                   ) : reserveEntry?.isError ? (
                     'Error'
                   ) : isLoading && reserveEntry?.aTokenBalance === undefined ? (
@@ -112,7 +113,7 @@ function AaveBalances() {
           })}
         </tbody>
       </table>
-      <p className="aave-note">
+      <p className="note">
         Supplied balances include accrued interest: an aToken balance is a single rebasing figure
         representing principal plus yield, not two separate numbers. Splitting out interest earned
         would require indexing each wallet&apos;s historical supply and withdraw events, which this

@@ -1,14 +1,8 @@
-import { formatUnits } from 'viem'
 import { useConnection } from 'wagmi'
-import { stablecoinChainId } from '../config/tokens'
-import { useStablecoinBalances } from '../hooks/useStablecoinBalances'
-
-function formatTokenAmount(amount: bigint, decimals: number, maxFractionDigits = 6): string {
-  const [whole, fraction = ''] = formatUnits(amount, decimals).split('.')
-  const groupedWhole = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-  const trimmedFraction = fraction.slice(0, maxFractionDigits).replace(/0+$/, '')
-  return trimmedFraction ? `${groupedWhole}.${trimmedFraction}` : groupedWhole
-}
+import { stablecoinChainId } from '../../config/tokens'
+import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
+import { formatTokenAmount } from '../../utils/formatTokenAmount'
+import '../ui/Panel.css'
 
 function StablecoinBalances() {
   const { isConnected } = useConnection()
@@ -16,16 +10,16 @@ function StablecoinBalances() {
 
   if (!isConnected) {
     return (
-      <section className="balances">
-        <p className="balances-message">Connect your wallet to view stablecoin balances.</p>
+      <section className="panel">
+        <p className="panel-message">Connect your wallet to view stablecoin balances.</p>
       </section>
     )
   }
 
   if (isWrongNetwork) {
     return (
-      <section className="balances">
-        <p className="balances-message balances-message--warning">
+      <section className="panel">
+        <p className="panel-message panel-message--warning">
           Stablecoin balances are only available on Sepolia (chain {stablecoinChainId}). Switch
           networks to view them.
         </p>
@@ -34,17 +28,17 @@ function StablecoinBalances() {
   }
 
   return (
-    <section className="balances">
-      <h2 className="balances-title">Stablecoin Balances</h2>
+    <section className="panel">
+      <h2 className="panel-title">Stablecoin Balances</h2>
       {isError && (
-        <p className="balances-message balances-message--error">
+        <p className="panel-message panel-message--error">
           Could not load balances.{' '}
-          <button type="button" className="balances-retry" onClick={() => refetch()}>
+          <button type="button" className="btn--ghost" onClick={() => refetch()}>
             Retry
           </button>
         </p>
       )}
-      <table className="balances-table">
+      <table className="table">
         <thead>
           <tr>
             <th>Token</th>
@@ -55,12 +49,12 @@ function StablecoinBalances() {
           {balances.map(({ token, balance, isError: tokenIsError }) => (
             <tr key={token.address}>
               <td>
-                <div className="balances-token">
-                  <span className="balances-symbol">{token.symbol}</span>
-                  <span className="balances-name">{token.name}</span>
+                <div className="token">
+                  <span className="token-symbol">{token.symbol}</span>
+                  <span className="token-name">{token.name}</span>
                 </div>
               </td>
-              <td className="balances-amount">
+              <td className="amount">
                 {tokenIsError
                   ? 'Error'
                   : isLoading && balance === undefined

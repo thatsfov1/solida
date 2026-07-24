@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { maxUint256 } from 'viem'
 import { useConnection } from 'wagmi'
-import { aaveSepoliaReserves } from '../config/aave'
-import { getExplorerTxUrl, stablecoinChainId } from '../config/tokens'
-import { useAaveReserveData } from '../hooks/useAaveReserveData'
-import { useAaveSupply } from '../hooks/useAaveSupply'
-import { useAaveWithdraw } from '../hooks/useAaveWithdraw'
-import { useStablecoinBalances } from '../hooks/useStablecoinBalances'
-import { validateAmount } from '../utils/transferValidation'
+import { aaveSepoliaReserves } from '../../config/aave'
+import { getExplorerTxUrl, stablecoinChainId } from '../../config/tokens'
+import { useAaveReserveData } from '../../hooks/useAaveReserveData'
+import { useAaveSupply } from '../../hooks/useAaveSupply'
+import { useAaveWithdraw } from '../../hooks/useAaveWithdraw'
+import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
+import { validateAmount } from '../../utils/transferValidation'
+import '../ui/Panel.css'
 
 type Mode = 'supply' | 'withdraw'
 
@@ -44,16 +45,16 @@ function AaveSupplyWithdrawForm() {
 
   if (!isConnected) {
     return (
-      <section className="aave-form">
-        <p className="aave-message">Connect your wallet to supply or withdraw on Aave.</p>
+      <section className="panel">
+        <p className="panel-message">Connect your wallet to supply or withdraw on Aave.</p>
       </section>
     )
   }
 
   if (isWrongNetwork) {
     return (
-      <section className="aave-form">
-        <p className="aave-message aave-message--warning">
+      <section className="panel">
+        <p className="panel-message panel-message--warning">
           Aave staking is only available on Sepolia (chain {stablecoinChainId}). Switch networks to
           continue.
         </p>
@@ -63,8 +64,8 @@ function AaveSupplyWithdrawForm() {
 
   if (aaveSepoliaReserves.length === 0) {
     return (
-      <section className="aave-form">
-        <p className="aave-message aave-message--warning">
+      <section className="panel">
+        <p className="panel-message panel-message--warning">
           No supported Aave reserves are configured for this app&apos;s tokens on Sepolia.
         </p>
       </section>
@@ -153,13 +154,13 @@ function AaveSupplyWithdrawForm() {
               : 'Withdraw'
 
   return (
-    <section className="aave-form">
-      <h2 className="aave-form-title">Supply / Withdraw</h2>
+    <section className="panel">
+      <h2 className="panel-title">Supply / Withdraw</h2>
 
-      <div className="aave-mode-toggle" role="group" aria-label="Action">
+      <div className="btn-row" role="group" aria-label="Action">
         <button
           type="button"
-          className={mode === 'supply' ? 'aave-mode aave-mode--active' : 'aave-mode'}
+          className={mode === 'supply' ? 'btn--toggle is-active' : 'btn--toggle'}
           aria-pressed={mode === 'supply'}
           disabled={isBusy}
           onClick={() => handleModeChange('supply')}
@@ -168,7 +169,7 @@ function AaveSupplyWithdrawForm() {
         </button>
         <button
           type="button"
-          className={mode === 'withdraw' ? 'aave-mode aave-mode--active' : 'aave-mode'}
+          className={mode === 'withdraw' ? 'btn--toggle is-active' : 'btn--toggle'}
           aria-pressed={mode === 'withdraw'}
           disabled={isBusy}
           onClick={() => handleModeChange('withdraw')}
@@ -177,8 +178,8 @@ function AaveSupplyWithdrawForm() {
         </button>
       </div>
 
-      <form className="aave-form-fields" onSubmit={handleSubmit} noValidate>
-        <div className="aave-field">
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="field">
           <label htmlFor="aave-token">Token</label>
           <select
             id="aave-token"
@@ -199,7 +200,7 @@ function AaveSupplyWithdrawForm() {
           </select>
         </div>
 
-        <div className="aave-field">
+        <div className="field">
           <label htmlFor="aave-amount">Amount</label>
           <input
             id="aave-amount"
@@ -217,14 +218,14 @@ function AaveSupplyWithdrawForm() {
             }}
           />
           {showAmountError && amountResult && !amountResult.valid && (
-            <p id="aave-amount-error" className="aave-field-error">
+            <p id="aave-amount-error" className="field-error">
               {amountResult.error}
             </p>
           )}
         </div>
 
         {mode === 'withdraw' && (
-          <div className="aave-field aave-field--checkbox">
+          <div className="field field--checkbox">
             <label htmlFor="aave-withdraw-all">
               <input
                 id="aave-withdraw-all"
@@ -241,24 +242,24 @@ function AaveSupplyWithdrawForm() {
           </div>
         )}
 
-        <button type="submit" className="aave-submit" disabled={isBusy}>
+        <button type="submit" className="btn" disabled={isBusy}>
           {statusLabel}
         </button>
       </form>
 
       {mode === 'withdraw' && (
-        <p className="aave-hint">
+        <p className="hint">
           Withdrawing includes your accrued yield: the aToken balance represents your supplied
           principal plus interest earned so far.
         </p>
       )}
 
       {activeHook.status === 'error' && activeHook.errorMessage && (
-        <p className="aave-message aave-message--error">{activeHook.errorMessage}</p>
+        <p className="panel-message panel-message--error">{activeHook.errorMessage}</p>
       )}
 
       {activeHook.status === 'success' && (
-        <p className="aave-message aave-message--success">
+        <p className="panel-message panel-message--success">
           {mode === 'supply' ? 'Supply confirmed.' : 'Withdrawal confirmed.'}{' '}
           {mode === 'supply' && supplyHook.supplyTxHash && (
             <a href={getExplorerTxUrl(supplyHook.supplyTxHash)} target="_blank" rel="noreferrer">

@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useConnection } from 'wagmi'
-import { getExplorerTxUrl, sepoliaStablecoins, stablecoinChainId } from '../config/tokens'
-import { useStablecoinBalances } from '../hooks/useStablecoinBalances'
-import { useStablecoinTransfer } from '../hooks/useStablecoinTransfer'
-import { validateAmount, validateRecipient } from '../utils/transferValidation'
+import { getExplorerTxUrl, sepoliaStablecoins, stablecoinChainId } from '../../config/tokens'
+import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
+import { useStablecoinTransfer } from '../../hooks/useStablecoinTransfer'
+import { validateAmount, validateRecipient } from '../../utils/transferValidation'
+import '../ui/Panel.css'
 
 function TransferForm() {
   const { address, isConnected, chainId } = useConnection()
@@ -55,16 +56,16 @@ function TransferForm() {
 
   if (!isConnected) {
     return (
-      <section className="transfer">
-        <p className="transfer-message">Connect your wallet to send a stablecoin transfer.</p>
+      <section className="panel">
+        <p className="panel-message">Connect your wallet to send a stablecoin transfer.</p>
       </section>
     )
   }
 
   if (isWrongNetwork) {
     return (
-      <section className="transfer">
-        <p className="transfer-message transfer-message--warning">
+      <section className="panel">
+        <p className="panel-message panel-message--warning">
           Transfers are only available on Sepolia (chain {stablecoinChainId}). Switch networks to
           send a transfer.
         </p>
@@ -73,10 +74,10 @@ function TransferForm() {
   }
 
   return (
-    <section className="transfer">
-      <h2 className="transfer-title">Send Stablecoin</h2>
-      <form className="transfer-form" onSubmit={handleSubmit} noValidate>
-        <div className="transfer-field">
+    <section className="panel">
+      <h2 className="panel-title">Send Stablecoin</h2>
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="field">
           <label htmlFor="transfer-token">Token</label>
           <select
             id="transfer-token"
@@ -95,7 +96,7 @@ function TransferForm() {
           </select>
         </div>
 
-        <div className="transfer-field">
+        <div className="field">
           <label htmlFor="transfer-recipient">Recipient address</label>
           <input
             id="transfer-recipient"
@@ -114,13 +115,13 @@ function TransferForm() {
             }}
           />
           {showRecipientError && !recipientResult.valid && (
-            <p id="transfer-recipient-error" className="transfer-field-error">
+            <p id="transfer-recipient-error" className="field-error">
               {recipientResult.error}
             </p>
           )}
         </div>
 
-        <div className="transfer-field">
+        <div className="field">
           <label htmlFor="transfer-amount">Amount</label>
           <input
             id="transfer-amount"
@@ -138,13 +139,13 @@ function TransferForm() {
             }}
           />
           {showAmountError && !amountResult.valid && (
-            <p id="transfer-amount-error" className="transfer-field-error">
+            <p id="transfer-amount-error" className="field-error">
               {amountResult.error}
             </p>
           )}
         </div>
 
-        <button type="submit" className="transfer-submit" disabled={isBusy}>
+        <button type="submit" className="btn" disabled={isBusy}>
           {status === 'wallet_confirmation'
             ? 'Confirm in wallet…'
             : status === 'pending'
@@ -154,11 +155,11 @@ function TransferForm() {
       </form>
 
       {status === 'error' && errorMessage && (
-        <p className="transfer-message transfer-message--error">{errorMessage}</p>
+        <p className="panel-message panel-message--error">{errorMessage}</p>
       )}
 
       {status === 'success' && txHash && (
-        <p className="transfer-message transfer-message--success">
+        <p className="panel-message panel-message--success">
           Transfer confirmed.{' '}
           <a href={getExplorerTxUrl(txHash)} target="_blank" rel="noreferrer">
             View on Etherscan
