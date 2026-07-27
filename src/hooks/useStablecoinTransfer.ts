@@ -9,6 +9,7 @@ import {
 import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
 import { erc20TransferAbi } from '../config/erc20Abi'
 import { stablecoinChainId, type StablecoinConfig } from '../config/tokens'
+import { deriveTransactionPhase } from '../utils/transactionPhase'
 
 export type TransferStatus = 'idle' | 'wallet_confirmation' | 'pending' | 'success' | 'error'
 
@@ -88,13 +89,8 @@ export function useStablecoinTransfer(
   }, [txHash, receiptStatus])
 
   const status: TransferStatus = useMemo(() => {
-    if (writeStatus === 'idle') return 'idle'
-    if (writeStatus === 'pending') return 'wallet_confirmation'
-    if (writeStatus === 'error') return 'error'
-    // writeStatus === 'success': hash exists, now tracking confirmation.
-    if (receiptStatus === 'error') return 'error'
-    if (receiptStatus === 'success') return 'success'
-    return 'pending'
+    const phase = deriveTransactionPhase(writeStatus, receiptStatus)
+    return phase === 'confirming' ? 'pending' : phase
   }, [writeStatus, receiptStatus])
 
   const errorMessage = useMemo(() => {

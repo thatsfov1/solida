@@ -10,6 +10,7 @@ import {
   type AaveUserHistoryVars,
 } from '../services/aaveSubgraph'
 import type { HistoryTransaction } from '../types/transaction'
+import { isWrongNetwork as checkWrongNetwork } from '../utils/networkGuard'
 
 export interface UseAaveHistoryResult {
   transactions: HistoryTransaction[]
@@ -22,7 +23,7 @@ export interface UseAaveHistoryResult {
 
 export function useAaveHistory(): UseAaveHistoryResult {
   const { address, isConnected, chainId } = useConnection()
-  const isWrongNetwork = isConnected && chainId !== historyChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, historyChainId)
   const shouldQuery = isAaveSubgraphConfigured && isConnected && !isWrongNetwork && address !== undefined
 
   const { data, loading, error, refetch } = useQuery<AaveUserHistoryData, AaveUserHistoryVars>(

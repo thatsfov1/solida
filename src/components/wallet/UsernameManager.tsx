@@ -3,6 +3,7 @@ import { useConnection } from 'wagmi'
 import { getExplorerTxUrl } from '../../config/tokens'
 import { usernameRegistryChainId } from '../../config/usernameRegistry'
 import { useCurrentUsername, useUsernameRegistryAction } from '../../hooks/useUsernameRegistry'
+import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import { shortenHash } from '../../utils/shortenHash'
 import {
   MAX_USERNAME_LENGTH,
@@ -50,7 +51,7 @@ function UsernameManager() {
       },
     })
 
-  const isWrongNetwork = isConnected && chainId !== usernameRegistryChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, usernameRegistryChainId)
   const isBusy = status === 'wallet_confirmation' || status === 'pending'
 
   if (!isConnected) {

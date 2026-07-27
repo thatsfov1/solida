@@ -4,6 +4,7 @@ import { useReadContract, useWaitForTransactionReceipt, useWriteContract } from 
 import { usernameRegistryAbi } from '../config/usernameRegistryAbi'
 import { usernameRegistryAddress, usernameRegistryChainId } from '../config/usernameRegistry'
 import { describeContractError } from '../utils/describeContractError'
+import { deriveTransactionPhase } from '../utils/transactionPhase'
 
 export interface UseCurrentUsernameResult {
   isRegistryConfigured: boolean
@@ -94,13 +95,8 @@ export function useUsernameRegistryAction(
   }, [txHash, receiptStatus])
 
   const status: UsernameActionStatus = useMemo(() => {
-    if (writeStatus === 'idle') return 'idle'
-    if (writeStatus === 'pending') return 'wallet_confirmation'
-    if (writeStatus === 'error') return 'error'
-    // writeStatus === 'success': hash exists, now tracking confirmation.
-    if (receiptStatus === 'error') return 'error'
-    if (receiptStatus === 'success') return 'success'
-    return 'pending'
+    const phase = deriveTransactionPhase(writeStatus, receiptStatus)
+    return phase === 'confirming' ? 'pending' : phase
   }, [writeStatus, receiptStatus])
 
   const errorMessage = useMemo(() => {

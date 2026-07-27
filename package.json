@@ -7,7 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "compile": "hardhat build",
+    "test": "hardhat test",
+    "test:contracts": "hardhat test solidity",
+    "test:frontend": "hardhat test nodejs"
   },
   "dependencies": {
     "@apollo/client": "^4.2.8",

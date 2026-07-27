@@ -4,6 +4,7 @@ import { useConnection, useReadContracts } from 'wagmi'
 import { erc20AllowanceAbi, erc20BalanceOfAbi } from '../config/erc20Abi'
 import { aavePoolAddress, aaveSepoliaReserves, type AaveReserveConfig } from '../config/aave'
 import { stablecoinChainId } from '../config/tokens'
+import { isWrongNetwork as checkWrongNetwork } from '../utils/networkGuard'
 
 export interface AaveReserveData {
   reserve: AaveReserveConfig
@@ -26,7 +27,7 @@ export interface UseAaveReserveDataResult {
 
 export function useAaveReserveData(): UseAaveReserveDataResult {
   const { address, isConnected, chainId } = useConnection()
-  const isWrongNetwork = isConnected && chainId !== stablecoinChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, stablecoinChainId)
   const shouldRead = isConnected && !isWrongNetwork && address !== undefined
 
   const contracts = useMemo(

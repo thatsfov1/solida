@@ -5,6 +5,7 @@ import { useTransactionHistory } from '../../hooks/useTransactionHistory'
 import { formatRelativeTime } from '../../utils/formatRelativeTime'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import { shortenHash } from '../../utils/shortenHash'
+import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import type { HistoryFilter } from '../../utils/transactionFilter'
 import type { HistoryOperation } from '../../types/transaction'
 import '../ui/Panel.css'
@@ -28,7 +29,7 @@ function TransactionHistory() {
   const { filter, setFilter, transactions, transfer, aave } = useTransactionHistory()
   const [copiedHash, setCopiedHash] = useState<string | null>(null)
 
-  const isWrongNetwork = isConnected && chainId !== historyChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, historyChainId)
 
   if (!isConnected) {
     return (

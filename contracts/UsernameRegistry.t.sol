@@ -123,4 +123,62 @@ contract UsernameRegistryTest is Test {
   function test_GetUsernameForAccountWithoutOneReturnsEmptyString() public view {
     assertEq(registry.getUsername(alice), "");
   }
+
+  function test_RegisterEmitsUsernameRegistered() public {
+    bytes32 usernameHash = keccak256(bytes("alice"));
+
+    vm.expectEmit(true, true, false, true);
+    emit UsernameRegistry.UsernameRegistered(alice, usernameHash, "alice");
+
+    vm.prank(alice);
+    registry.register("alice");
+  }
+
+  function test_ChangeUsernameEmitsUsernameChanged() public {
+    vm.startPrank(alice);
+    registry.register("alice");
+
+    bytes32 oldUsernameHash = keccak256(bytes("alice"));
+    bytes32 newUsernameHash = keccak256(bytes("alice2"));
+
+    vm.expectEmit(true, true, true, true);
+    emit UsernameRegistry.UsernameChanged(alice, oldUsernameHash, newUsernameHash, "alice2");
+
+    registry.changeUsername("alice2");
+    vm.stopPrank();
+  }
+
+  function test_ReleaseUsernameEmitsUsernameReleased() public {
+    vm.startPrank(alice);
+    registry.register("alice");
+
+    bytes32 usernameHash = keccak256(bytes("alice"));
+
+    vm.expectEmit(true, true, false, true);
+    emit UsernameRegistry.UsernameReleased(alice, usernameHash, "alice");
+
+    registry.releaseUsername();
+    vm.stopPrank();
+  }
+
+  function test_ChangeUsernameRevertsIfNewUsernameAlreadyTakenByAnotherWallet() public {
+    vm.prank(alice);
+    registry.register("alice");
+    vm.prank(bob);
+    registry.register("bob");
+
+    vm.prank(alice);
+    vm.expectRevert(abi.encodeWithSelector(UsernameRegistry.UsernameAlreadyTaken.selector, "bob"));
+    registry.changeUsername("bob");
+
+    // Both original registrations must be untouched by the failed attempt.
+    assertEq(registry.getUsername(alice), "alice");
+    assertEq(registry.getUsername(bob), "bob");
+  }
+
+  function test_ReleaseUsernameRevertsIfCallerHasNoUsername() public {
+    vm.prank(alice);
+    vm.expectRevert(abi.encodeWithSelector(UsernameRegistry.AccountHasNoUsername.selector, alice));
+    registry.releaseUsername();
+  }
 }

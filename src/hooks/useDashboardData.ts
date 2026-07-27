@@ -12,6 +12,7 @@ import {
   type AavePosition,
 } from '../utils/aavePosition'
 import { summarizeNominal, type DashboardNominalSummary } from '../utils/dashboardAggregate'
+import { isWrongNetwork as checkWrongNetwork } from '../utils/networkGuard'
 import { useAaveHistory } from './useAaveHistory'
 import { useAaveReserveData } from './useAaveReserveData'
 import { useStablecoinBalances } from './useStablecoinBalances'
@@ -43,7 +44,7 @@ export interface UseDashboardDataResult {
 // data - see DashboardPage for how that's rendered.
 export function useDashboardData(): UseDashboardDataResult {
   const { isConnected, chainId } = useConnection()
-  const isWrongNetwork = isConnected && chainId !== stablecoinChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, stablecoinChainId)
 
   const wallet = useStablecoinBalances()
   const aaveReserves = useAaveReserveData()

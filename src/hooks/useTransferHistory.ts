@@ -6,6 +6,7 @@ import { sepoliaStablecoins } from '../config/tokens'
 import { EtherscanApiError, fetchErc20Transfers, type EtherscanTransfer } from '../services/etherscan'
 import { normalizeEtherscanTransfer } from '../services/etherscanNormalize'
 import type { HistoryTransaction } from '../types/transaction'
+import { isWrongNetwork as checkWrongNetwork } from '../utils/networkGuard'
 
 export interface UseTransferHistoryResult {
   transactions: HistoryTransaction[]
@@ -21,7 +22,7 @@ export interface UseTransferHistoryResult {
 
 export function useTransferHistory(): UseTransferHistoryResult {
   const { address, isConnected, chainId } = useConnection()
-  const isWrongNetwork = isConnected && chainId !== historyChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, historyChainId)
   const shouldFetch = isConnected && !isWrongNetwork && address !== undefined && Boolean(etherscanApiKey)
 
   const stablecoinAddresses = useMemo(

@@ -7,6 +7,7 @@ import { useAaveReserveData } from '../../hooks/useAaveReserveData'
 import { useAaveSupply } from '../../hooks/useAaveSupply'
 import { useAaveWithdraw } from '../../hooks/useAaveWithdraw'
 import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
+import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import { validateAmount } from '../../utils/transferValidation'
 import '../ui/Panel.css'
 
@@ -41,7 +42,7 @@ function AaveSupplyWithdrawForm() {
     },
   })
 
-  const isWrongNetwork = isConnected && chainId !== stablecoinChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, stablecoinChainId)
 
   if (!isConnected) {
     return (

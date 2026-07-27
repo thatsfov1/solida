@@ -4,6 +4,7 @@ import { getExplorerTxUrl, sepoliaStablecoins, stablecoinChainId } from '../../c
 import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
 import { useStablecoinTransfer } from '../../hooks/useStablecoinTransfer'
 import { useUsernameResolution } from '../../hooks/useUsernameResolution'
+import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import { resolveRecipient } from '../../utils/recipientResolution'
 import { validateAmount } from '../../utils/transferValidation'
 import '../ui/Panel.css'
@@ -29,7 +30,7 @@ function TransferForm() {
   const token = sepoliaStablecoins.find((candidate) => candidate.symbol === symbol) ?? sepoliaStablecoins[0]
   const tokenBalance = balances.find((entry) => entry.token.address === token.address)?.balance
 
-  const isWrongNetwork = isConnected && chainId !== stablecoinChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, stablecoinChainId)
   const isBusy = status === 'wallet_confirmation' || status === 'pending'
 
   const usernameResolution = useUsernameResolution(recipientInput)

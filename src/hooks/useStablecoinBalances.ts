@@ -3,6 +3,7 @@ import { zeroAddress } from 'viem'
 import { useConnection, useReadContracts } from 'wagmi'
 import { erc20BalanceOfAbi } from '../config/erc20Abi'
 import { sepoliaStablecoins, stablecoinChainId, type StablecoinConfig } from '../config/tokens'
+import { isWrongNetwork as checkWrongNetwork } from '../utils/networkGuard'
 
 export interface StablecoinBalance {
   token: StablecoinConfig
@@ -21,7 +22,7 @@ export interface UseStablecoinBalancesResult {
 
 export function useStablecoinBalances(): UseStablecoinBalancesResult {
   const { address, isConnected, chainId } = useConnection()
-  const isWrongNetwork = isConnected && chainId !== stablecoinChainId
+  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, stablecoinChainId)
   const shouldRead = isConnected && !isWrongNetwork && address !== undefined
 
   const contracts = useMemo(

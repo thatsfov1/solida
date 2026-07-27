@@ -5,6 +5,7 @@ import { aavePoolAddress } from '../config/aave'
 import { aavePoolWithdrawAbi } from '../config/aaveAbi'
 import { stablecoinChainId, type StablecoinConfig } from '../config/tokens'
 import { describeContractError } from '../utils/describeContractError'
+import { deriveTransactionPhase } from '../utils/transactionPhase'
 
 export type AaveWithdrawStatus = 'idle' | 'wallet_confirmation' | 'withdraw_pending' | 'success' | 'error'
 
@@ -58,12 +59,8 @@ export function useAaveWithdraw(options: UseAaveWithdrawOptions = {}): UseAaveWi
   }, [txHash, receiptStatus])
 
   const status: AaveWithdrawStatus = useMemo(() => {
-    if (writeStatus === 'idle') return 'idle'
-    if (writeStatus === 'pending') return 'wallet_confirmation'
-    if (writeStatus === 'error') return 'error'
-    if (receiptStatus === 'error') return 'error'
-    if (receiptStatus === 'success') return 'success'
-    return 'withdraw_pending'
+    const phase = deriveTransactionPhase(writeStatus, receiptStatus)
+    return phase === 'confirming' ? 'withdraw_pending' : phase
   }, [writeStatus, receiptStatus])
 
   const errorMessage = useMemo(() => {
