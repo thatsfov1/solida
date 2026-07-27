@@ -10,4 +10,5 @@ export const NAV_LINKS: NavLinkItem[] = [
   { to: '/transfer', label: 'Transfer' },
   { to: '/staking', label: 'Staking' },
   { to: '/history', label: 'History' },
+  { to: '/dashboard', label: 'Dashboard' },
 ]

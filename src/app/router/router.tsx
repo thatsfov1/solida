@@ -5,6 +5,7 @@ import WalletPage from '../../pages/WalletPage'
 import TransferPage from '../../pages/TransferPage'
 import StakingPage from '../../pages/StakingPage'
 import HistoryPage from '../../pages/HistoryPage'
+import DashboardPage from '../../pages/DashboardPage'
 import NotFoundPage from '../../pages/NotFoundPage'
 
 function AppRouter() {
@@ -17,6 +18,7 @@ function AppRouter() {
           <Route path="transfer" element={<TransferPage />} />
           <Route path="staking" element={<StakingPage />} />
           <Route path="history" element={<HistoryPage />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

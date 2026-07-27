@@ -14,3 +14,12 @@ export const historyChainId = stablecoinChainId
 export const aaveSubgraphUrl: string | undefined = import.meta.env?.VITE_AAVE_SUBGRAPH_URL
 
 export const historyPageSize = 25
+
+// Safe upper bound on supply/withdraw events fetched per side (`first` in
+// AAVE_USER_HISTORY_QUERY). The subgraph has no reserve filter, so this caps
+// total events across all of a user's reserves, newest first - if a user's
+// combined activity meets this limit, older events for a low-activity
+// reserve could be missing. Net-principal/yield calculations treat hitting
+// this limit as "history may be truncated" and report themselves unavailable
+// rather than risk an undercounted principal.
+export const aaveHistoryLimit = 100

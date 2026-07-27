@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@apollo/client/react'
 import { useConnection } from 'wagmi'
 import { aaveApolloClient, isAaveSubgraphConfigured } from '../config/apollo'
-import { historyChainId } from '../config/history'
+import { aaveHistoryLimit, historyChainId } from '../config/history'
 import {
   AAVE_USER_HISTORY_QUERY,
   normalizeAaveEvent,
@@ -10,8 +10,6 @@ import {
   type AaveUserHistoryVars,
 } from '../services/aaveSubgraph'
 import type { HistoryTransaction } from '../types/transaction'
-
-const AAVE_HISTORY_LIMIT = 100
 
 export interface UseAaveHistoryResult {
   transactions: HistoryTransaction[]
@@ -31,7 +29,7 @@ export function useAaveHistory(): UseAaveHistoryResult {
     AAVE_USER_HISTORY_QUERY,
     {
       client: aaveApolloClient,
-      variables: { user: (address ?? '').toLowerCase(), first: AAVE_HISTORY_LIMIT },
+      variables: { user: (address ?? '').toLowerCase(), first: aaveHistoryLimit },
       skip: !shouldQuery,
       fetchPolicy: 'cache-and-network',
     },

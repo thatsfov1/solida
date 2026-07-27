@@ -1,0 +1,73 @@
+.overview-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.overview-card-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+.overview-card-value {
+  font-family: var(--mono);
+  font-size: 20px;
+  color: var(--text-h);
+}
+
+.overview-card-value--positive {
+  color: var(--text-h);
+}
+
+.overview-card-value--negative {
+  color: var(--danger);
+}
+
+.overview-card-value--unavailable {
+  font-size: 14px;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.overview-card-reason {
+  font-size: 11px;
+  color: var(--text);
+}
+
+.overview-card-skeleton {
+  display: block;
+  width: 70%;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: overview-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes overview-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-card-skeleton {
+    animation: none;
+  }
+}
