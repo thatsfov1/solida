@@ -25,7 +25,7 @@ function Navbar() {
 
   return (
     <header className="navbar">
-      <div className="navbar-bar">
+      <div className="navbar-bar container">
         <NavLink to="/" className="navbar-brand" onClick={() => setIsMenuOpen(false)}>
           solida
         </NavLink>

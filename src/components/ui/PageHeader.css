@@ -1,7 +1,5 @@
 .page-header {
-  width: 100%;
-  max-width: var(--panel-max);
-  margin: 24px auto 0;
+  margin-top: 24px;
 }
 
 .page-header-title {

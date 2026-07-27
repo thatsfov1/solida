@@ -15,7 +15,7 @@ function MobileNavigation({ isOpen, onNavigate }: MobileNavigationProps) {
   return (
     <nav
       id="mobile-navigation"
-      className="mobile-nav"
+      className="mobile-nav container"
       aria-label="Mobile navigation"
       hidden={!isOpen}
     >

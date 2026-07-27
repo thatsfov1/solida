@@ -24,7 +24,7 @@ function AaveBalances() {
 
   if (!isConnected) {
     return (
-      <section className="panel">
+      <section className="panel panel--wide">
         <p className="panel-message">Connect your wallet to view Aave staking balances.</p>
       </section>
     )
@@ -32,7 +32,7 @@ function AaveBalances() {
 
   if (isWrongNetwork) {
     return (
-      <section className="panel">
+      <section className="panel panel--wide">
         <p className="panel-message panel-message--warning">
           Aave staking is only available on Sepolia (chain {stablecoinChainId}). Switch networks to
           view it.
@@ -62,57 +62,61 @@ function AaveBalances() {
           </button>
         </p>
       )}
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Token</th>
-            <th>Wallet balance</th>
-            <th>Supplied (aToken)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sepoliaStablecoins.map((token) => {
-            const reserve = getAaveReserve(token.symbol)
-            const walletEntry = walletBalances.find((entry) => entry.token.address === token.address)
-            const reserveEntry = reserve
-              ? reserves.find((entry) => entry.reserve.symbol === token.symbol)
-              : undefined
+      <div className="table-scroll">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Wallet balance</th>
+              <th>Supplied (aToken)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sepoliaStablecoins.map((token) => {
+              const reserve = getAaveReserve(token.symbol)
+              const walletEntry = walletBalances.find(
+                (entry) => entry.token.address === token.address,
+              )
+              const reserveEntry = reserve
+                ? reserves.find((entry) => entry.reserve.symbol === token.symbol)
+                : undefined
 
-            return (
-              <tr key={token.address}>
-                <td>
-                  <div className="token">
-                    <span className="token-symbol">{token.symbol}</span>
-                    <span className="token-name">{token.name}</span>
-                  </div>
-                </td>
-                <td className="amount">
-                  {walletEntry?.isError
-                    ? 'Error'
-                    : isLoading && walletEntry?.balance === undefined
-                      ? 'Loading…'
-                      : walletEntry?.balance !== undefined
-                        ? formatTokenAmount(walletEntry.balance, token.decimals)
-                        : '—'}
-                </td>
-                <td className="amount">
-                  {!reserve ? (
-                    <span className="amount--muted">Not available on Aave Sepolia</span>
-                  ) : reserveEntry?.isError ? (
-                    'Error'
-                  ) : isLoading && reserveEntry?.aTokenBalance === undefined ? (
-                    'Loading…'
-                  ) : reserveEntry?.aTokenBalance !== undefined ? (
-                    formatTokenAmount(reserveEntry.aTokenBalance, token.decimals)
-                  ) : (
-                    '—'
-                  )}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+              return (
+                <tr key={token.address}>
+                  <td>
+                    <div className="token">
+                      <span className="token-symbol">{token.symbol}</span>
+                      <span className="token-name">{token.name}</span>
+                    </div>
+                  </td>
+                  <td className="amount">
+                    {walletEntry?.isError
+                      ? 'Error'
+                      : isLoading && walletEntry?.balance === undefined
+                        ? 'Loading…'
+                        : walletEntry?.balance !== undefined
+                          ? formatTokenAmount(walletEntry.balance, token.decimals)
+                          : '—'}
+                  </td>
+                  <td className="amount">
+                    {!reserve ? (
+                      <span className="amount--muted">Not available on Aave Sepolia</span>
+                    ) : reserveEntry?.isError ? (
+                      'Error'
+                    ) : isLoading && reserveEntry?.aTokenBalance === undefined ? (
+                      'Loading…'
+                    ) : reserveEntry?.aTokenBalance !== undefined ? (
+                      formatTokenAmount(reserveEntry.aTokenBalance, token.decimals)
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
       <p className="note">
         Supplied balances include accrued interest: an aToken balance is a single rebasing figure
         representing principal plus yield, not two separate numbers. Splitting out interest earned

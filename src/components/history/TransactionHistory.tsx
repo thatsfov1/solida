@@ -32,7 +32,7 @@ function TransactionHistory() {
 
   if (!isConnected) {
     return (
-      <section className="panel">
+      <section className="panel panel--wide">
         <p className="panel-message">Connect your wallet to view transaction history.</p>
       </section>
     )
@@ -40,7 +40,7 @@ function TransactionHistory() {
 
   if (isWrongNetwork) {
     return (
-      <section className="panel">
+      <section className="panel panel--wide">
         <p className="panel-message panel-message--warning">
           Transaction history is only available on Sepolia (chain {historyChainId}). Switch
           networks to view it.
@@ -112,44 +112,46 @@ function TransactionHistory() {
       ) : transactions.length === 0 ? (
         <p className="panel-message">No transactions found.</p>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Type</th>
-              <th>Token</th>
-              <th>Amount</th>
-              <th>Time</th>
-              <th>Tx</th>
-            </tr>
-          </thead>
-          <tbody>
-            {transactions.map((tx) => (
-              <tr key={tx.id}>
-                <td>{OPERATION_LABEL[tx.operation]}</td>
-                <td>{tx.tokenSymbol}</td>
-                <td className="amount">{formatTokenAmount(tx.amountRaw, tx.amountDecimals)}</td>
-                <td>
-                  <span className="history-time">{formatRelativeTime(tx.timestamp)}</span>
-                </td>
-                <td>
-                  <span className="history-hash">
-                    <a href={tx.explorerUrl} target="_blank" rel="noreferrer">
-                      {shortenHash(tx.hash)}
-                    </a>
-                    <button
-                      type="button"
-                      className="history-copy"
-                      onClick={() => handleCopy(tx.hash)}
-                      aria-label={`Copy transaction hash ${tx.hash}`}
-                    >
-                      {copiedHash === tx.hash ? 'Copied' : 'Copy'}
-                    </button>
-                  </span>
-                </td>
+        <div className="table-scroll">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Token</th>
+                <th>Amount</th>
+                <th>Time</th>
+                <th>Tx</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {transactions.map((tx) => (
+                <tr key={tx.id}>
+                  <td>{OPERATION_LABEL[tx.operation]}</td>
+                  <td>{tx.tokenSymbol}</td>
+                  <td className="amount">{formatTokenAmount(tx.amountRaw, tx.amountDecimals)}</td>
+                  <td>
+                    <span className="history-time">{formatRelativeTime(tx.timestamp)}</span>
+                  </td>
+                  <td>
+                    <span className="history-hash">
+                      <a href={tx.explorerUrl} target="_blank" rel="noreferrer">
+                        {shortenHash(tx.hash)}
+                      </a>
+                      <button
+                        type="button"
+                        className="history-copy"
+                        onClick={() => handleCopy(tx.hash)}
+                        aria-label={`Copy transaction hash ${tx.hash}`}
+                      >
+                        {copiedHash === tx.hash ? 'Copied' : 'Copy'}
+                      </button>
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {transfer.hasMore && (

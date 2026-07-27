@@ -10,7 +10,7 @@ function StablecoinBalances() {
 
   if (!isConnected) {
     return (
-      <section className="panel">
+      <section className="panel panel--wide">
         <p className="panel-message">Connect your wallet to view stablecoin balances.</p>
       </section>
     )
@@ -18,7 +18,7 @@ function StablecoinBalances() {
 
   if (isWrongNetwork) {
     return (
-      <section className="panel">
+      <section className="panel panel--wide">
         <p className="panel-message panel-message--warning">
           Stablecoin balances are only available on Sepolia (chain {stablecoinChainId}). Switch
           networks to view them.
@@ -38,35 +38,37 @@ function StablecoinBalances() {
           </button>
         </p>
       )}
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Token</th>
-            <th>Balance</th>
-          </tr>
-        </thead>
-        <tbody>
-          {balances.map(({ token, balance, isError: tokenIsError }) => (
-            <tr key={token.address}>
-              <td>
-                <div className="token">
-                  <span className="token-symbol">{token.symbol}</span>
-                  <span className="token-name">{token.name}</span>
-                </div>
-              </td>
-              <td className="amount">
-                {tokenIsError
-                  ? 'Error'
-                  : isLoading && balance === undefined
-                    ? 'Loading…'
-                    : balance !== undefined
-                      ? formatTokenAmount(balance, token.decimals)
-                      : '—'}
-              </td>
+      <div className="table-scroll">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Balance</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {balances.map(({ token, balance, isError: tokenIsError }) => (
+              <tr key={token.address}>
+                <td>
+                  <div className="token">
+                    <span className="token-symbol">{token.symbol}</span>
+                    <span className="token-name">{token.name}</span>
+                  </div>
+                </td>
+                <td className="amount">
+                  {tokenIsError
+                    ? 'Error'
+                    : isLoading && balance === undefined
+                      ? 'Loading…'
+                      : balance !== undefined
+                        ? formatTokenAmount(balance, token.decimals)
+                        : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   )
 }

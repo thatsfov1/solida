@@ -7,7 +7,9 @@ function AppLayout() {
     <div className="app-shell">
       <Navbar />
       <main className="app-main">
-        <Outlet />
+        <div className="container">
+          <Outlet />
+        </div>
       </main>
     </div>
   )

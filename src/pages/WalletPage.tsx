@@ -6,8 +6,10 @@ function WalletPage() {
   return (
     <>
       <PageHeader title="Wallet" description="Your connection status and stablecoin balances." />
-      <WalletSummary />
-      <StablecoinBalances />
+      <div className="page-grid page-grid--sidebar">
+        <WalletSummary />
+        <StablecoinBalances />
+      </div>
     </>
   )
 }

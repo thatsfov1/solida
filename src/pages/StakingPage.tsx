@@ -9,8 +9,10 @@ function StakingPage() {
         title="Staking"
         description="Supply and withdraw stablecoins on Aave, and track aToken balances."
       />
-      <AaveBalances />
-      <AaveSupplyWithdrawForm />
+      <div className="page-grid page-grid--sidebar-end">
+        <AaveBalances />
+        <AaveSupplyWithdrawForm />
+      </div>
     </>
   )
 }

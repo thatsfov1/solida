@@ -16,6 +16,20 @@
 
   --radius: 8px;
   --panel-max: 560px;
+  --container-max: 1320px;
+  --container-gutter: 20px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --container-gutter: 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --container-gutter: 48px;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

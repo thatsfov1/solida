@@ -15,10 +15,8 @@ body {
 }
 
 #root {
-  max-width: 640px;
-  margin: 0 auto;
   min-height: 100svh;
-  padding: 0 20px 48px;
+  padding-bottom: 48px;
 }
 
 h1,
