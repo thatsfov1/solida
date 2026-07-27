@@ -55,3 +55,57 @@ After setting the variable, you can run the deployment with the Sepolia network:
 ```shell
 npx hardhat ignition deploy --network sepolia ignition/modules/Counter.ts
 ```
+
+### Deploying UsernameRegistry to Sepolia
+
+`UsernameRegistry` (`contracts/UsernameRegistry.sol`) is an application-specific, on-chain
+username registry used by the frontend to resolve a short nickname (e.g. `alice`) to an address
+before an ERC-20 transfer. It is **testnet-only, unaudited, and has no owner or upgrade path** -
+see the contract's NatSpec for the full design rationale. Do not deploy it to mainnet.
+
+Deployment needs two Configuration Variables, both already referenced in `hardhat.config.ts`:
+
+- `SEPOLIA_RPC_URL` - an HTTPS RPC endpoint for Sepolia (e.g. from Infura, Alchemy, or another
+  provider).
+- `SEPOLIA_PRIVATE_KEY` - the private key of a funded Sepolia account that will pay for
+  deployment gas.
+
+Set both the same way as `SEPOLIA_PRIVATE_KEY` above - either via `hardhat-keystore`:
+
+```shell
+npx hardhat keystore set SEPOLIA_RPC_URL
+npx hardhat keystore set SEPOLIA_PRIVATE_KEY
+```
+
+or as plain environment variables exported in your shell before running Hardhat (Hardhat does
+not read a `.env` file automatically; see `.env.example` for the variable names and more detail).
+Never commit a real `.env` file or a private key to the repository.
+
+To try the deployment locally first (no real funds, state is discarded afterwards):
+
+```shell
+npx hardhat ignition deploy ignition/modules/UsernameRegistry.ts
+```
+
+To deploy to Sepolia:
+
+```shell
+npx hardhat ignition deploy --network sepolia ignition/modules/UsernameRegistry.ts
+```
+
+On success, Hardhat Ignition prints the deployed address, e.g.:
+
+```
+Deployed Addresses
+
+UsernameRegistryModule#UsernameRegistry - 0xYourDeployedAddress
+```
+
+View it on the Sepolia block explorer at:
+
+```
+https://sepolia.etherscan.io/address/0xYourDeployedAddress
+```
+
+Re-running the same deploy command is safe: Hardhat Ignition tracks completed deployments per
+network and will not redeploy `UsernameRegistry` unless its journal is reset.
