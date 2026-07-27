@@ -3,7 +3,9 @@ import { useConnection } from 'wagmi'
 import { getExplorerTxUrl, sepoliaStablecoins, stablecoinChainId } from '../../config/tokens'
 import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
 import { useStablecoinTransfer } from '../../hooks/useStablecoinTransfer'
-import { validateAmount, validateRecipient } from '../../utils/transferValidation'
+import { useUsernameResolution } from '../../hooks/useUsernameResolution'
+import { resolveRecipient } from '../../utils/recipientResolution'
+import { validateAmount } from '../../utils/transferValidation'
 import '../ui/Panel.css'
 
 function TransferForm() {
@@ -30,10 +32,22 @@ function TransferForm() {
   const isWrongNetwork = isConnected && chainId !== stablecoinChainId
   const isBusy = status === 'wallet_confirmation' || status === 'pending'
 
-  const recipientResult = validateRecipient(recipientInput, address)
+  const usernameResolution = useUsernameResolution(recipientInput)
+  const recipientOutcome = resolveRecipient(recipientInput, usernameResolution, address)
+  const recipientResult =
+    recipientOutcome.status === 'resolved' ? recipientOutcome.result : undefined
   const amountResult = validateAmount(amountInput, token.decimals, tokenBalance, token.symbol)
 
-  const showRecipientError = (submitAttempted || recipientInput.trim() !== '') && !recipientResult.valid
+  const recipientErrorMessage =
+    recipientOutcome.status === 'invalid_username' ||
+    recipientOutcome.status === 'registry_unavailable' ||
+    recipientOutcome.status === 'not_found'
+      ? recipientOutcome.error
+      : recipientResult && !recipientResult.valid
+        ? recipientResult.error
+        : undefined
+  const showRecipientError =
+    (submitAttempted || recipientInput.trim() !== '') && recipientErrorMessage !== undefined
   const showAmountError = (submitAttempted || amountInput.trim() !== '') && !amountResult.valid
 
   function handleFieldChange() {
@@ -49,7 +63,7 @@ function TransferForm() {
     setSubmitAttempted(true)
 
     if (!isConnected || isWrongNetwork || isBusy) return
-    if (!recipientResult.valid || !amountResult.valid) return
+    if (!recipientResult || !recipientResult.valid || !amountResult.valid) return
 
     transfer({ token, recipient: recipientResult.address, amount: amountResult.amount })
   }
@@ -97,14 +111,14 @@ function TransferForm() {
         </div>
 
         <div className="field">
-          <label htmlFor="transfer-recipient">Recipient address</label>
+          <label htmlFor="transfer-recipient">Recipient address or @username</label>
           <input
             id="transfer-recipient"
             type="text"
             inputMode="text"
             autoComplete="off"
             spellCheck={false}
-            placeholder="0x..."
+            placeholder="0x... or @alice"
             value={recipientInput}
             disabled={isBusy}
             aria-invalid={showRecipientError}
@@ -114,9 +128,29 @@ function TransferForm() {
               handleFieldChange()
             }}
           />
-          {showRecipientError && !recipientResult.valid && (
+          {recipientOutcome.status === 'resolving' && (
+            <p className="hint">Resolving @{usernameResolution.normalizedUsername}…</p>
+          )}
+          {recipientOutcome.status === 'resolved' && recipientOutcome.result.valid && (
+            <p className="hint">
+              {recipientOutcome.source === 'username' ? (
+                <>
+                  <span className="recipient-source-badge">@username</span> resolved to{' '}
+                  <span className="recipient-resolved-address">{recipientOutcome.result.address}</span>
+                </>
+              ) : (
+                <>
+                  <span className="recipient-source-badge recipient-source-badge--address">
+                    address
+                  </span>{' '}
+                  <span className="recipient-resolved-address">{recipientOutcome.result.address}</span>
+                </>
+              )}
+            </p>
+          )}
+          {showRecipientError && recipientErrorMessage && (
             <p id="transfer-recipient-error" className="field-error">
-              {recipientResult.error}
+              {recipientErrorMessage}
             </p>
           )}
         </div>

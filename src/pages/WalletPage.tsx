@@ -1,6 +1,7 @@
 import PageHeader from '../components/ui/PageHeader'
 import WalletSummary from '../components/wallet/WalletSummary'
 import StablecoinBalances from '../components/stablecoins/StablecoinBalances'
+import UsernameManager from '../components/wallet/UsernameManager'
 
 function WalletPage() {
   return (
@@ -10,6 +11,7 @@ function WalletPage() {
         <WalletSummary />
         <StablecoinBalances />
       </div>
+      <UsernameManager />
     </>
   )
 }
