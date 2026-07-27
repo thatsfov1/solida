@@ -1,0 +1,27 @@
+.wallet-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.wallet-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.wallet-summary-row dt {
+  color: var(--text);
+}
+
+.wallet-summary-row dd {
+  margin: 0;
+  color: var(--text-h);
+  font-family: var(--mono);
+}
+
+.wallet-summary-row dd.is-unsupported {
+  color: var(--danger);
+}
