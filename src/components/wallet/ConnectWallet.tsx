@@ -1,6 +1,5 @@
 import { useConnection, useDisconnect, useSwitchChain } from 'wagmi'
 import { chains } from '../../config/web3'
-import CopyButton from '../ui/CopyButton'
 import ConnectWalletButton from './ConnectWalletButton'
 import '../ui/Panel.css'
 import './ConnectWallet.css'

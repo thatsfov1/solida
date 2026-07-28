@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom'
+import Footer from './Footer'
 import Navbar from './Navbar'
 import './AppLayout.css'
 
@@ -17,6 +18,7 @@ function AppLayout() {
           <Outlet />
         </div>
       </main>
+      <Footer />
     </div>
   )
 }
