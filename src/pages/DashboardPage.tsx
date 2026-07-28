@@ -1,6 +1,8 @@
 import AaveTimeline from '../components/dashboard/AaveTimeline'
 import AavePositionsTable from '../components/dashboard/AavePositionsTable'
 import DashboardOverview from '../components/dashboard/DashboardOverview'
+import ConnectWalletButton from '../components/wallet/ConnectWalletButton'
+import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
 import { stablecoinChainId } from '../config/tokens'
 import { useDashboardData } from '../hooks/useDashboardData'
@@ -25,9 +27,11 @@ function DashboardPage() {
       />
 
       {!isConnected ? (
-        <section className="panel">
-          <p className="panel-message">Connect your wallet to view your dashboard.</p>
-        </section>
+        <EmptyState
+          title="Connect to view your dashboard"
+          description="Connect a Sepolia wallet to see your stablecoin and Aave positions."
+          action={<ConnectWalletButton />}
+        />
       ) : isWrongNetwork ? (
         <section className="panel">
           <p className="panel-message panel-message--warning">

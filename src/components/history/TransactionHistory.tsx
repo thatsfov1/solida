@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useConnection } from 'wagmi'
 import { historyChainId } from '../../config/history'
 import { useTransactionHistory } from '../../hooks/useTransactionHistory'
@@ -8,6 +7,7 @@ import { shortenHash } from '../../utils/shortenHash'
 import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import type { HistoryFilter } from '../../utils/transactionFilter'
 import type { HistoryOperation } from '../../types/transaction'
+import CopyButton from '../ui/CopyButton'
 import '../ui/Panel.css'
 import './TransactionHistory.css'
 
@@ -27,7 +27,6 @@ const OPERATION_LABEL: Record<HistoryOperation, string> = {
 function TransactionHistory() {
   const { isConnected, chainId } = useConnection()
   const { filter, setFilter, transactions, transfer, aave } = useTransactionHistory()
-  const [copiedHash, setCopiedHash] = useState<string | null>(null)
 
   const isWrongNetwork = checkWrongNetwork(isConnected, chainId, historyChainId)
 
@@ -48,12 +47,6 @@ function TransactionHistory() {
         </p>
       </section>
     )
-  }
-
-  async function handleCopy(hash: string) {
-    await navigator.clipboard.writeText(hash)
-    setCopiedHash(hash)
-    setTimeout(() => setCopiedHash((current) => (current === hash ? null : current)), 1500)
   }
 
   const isLoading = transfer.isLoading || (!aave.isUnavailable && aave.isLoading)
@@ -117,11 +110,11 @@ function TransactionHistory() {
           <table className="table">
             <thead>
               <tr>
-                <th>Type</th>
-                <th>Token</th>
-                <th>Amount</th>
-                <th>Time</th>
-                <th>Tx</th>
+                <th scope="col">Type</th>
+                <th scope="col">Token</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Time</th>
+                <th scope="col">Tx</th>
               </tr>
             </thead>
             <tbody>
@@ -135,17 +128,15 @@ function TransactionHistory() {
                   </td>
                   <td>
                     <span className="history-hash">
-                      <a href={tx.explorerUrl} target="_blank" rel="noreferrer">
+                      <a
+                        href={tx.explorerUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`View transaction ${tx.hash} on Sepolia Etherscan (opens in a new tab)`}
+                      >
                         {shortenHash(tx.hash)}
                       </a>
-                      <button
-                        type="button"
-                        className="history-copy"
-                        onClick={() => handleCopy(tx.hash)}
-                        aria-label={`Copy transaction hash ${tx.hash}`}
-                      >
-                        {copiedHash === tx.hash ? 'Copied' : 'Copy'}
-                      </button>
+                      <CopyButton value={tx.hash} label="transaction hash" className="history-copy" />
                     </span>
                   </td>
                 </tr>

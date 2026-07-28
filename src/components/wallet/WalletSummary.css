@@ -22,6 +22,31 @@
   font-family: var(--mono);
 }
 
-.wallet-summary-row dd.is-unsupported {
-  color: var(--danger);
+.wallet-summary-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wallet-summary-address {
+  white-space: nowrap;
+}
+
+.network-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.network-chip--unsupported {
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+  background: var(--warning-bg);
 }

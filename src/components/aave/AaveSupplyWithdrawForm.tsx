@@ -7,8 +7,11 @@ import { useAaveReserveData } from '../../hooks/useAaveReserveData'
 import { useAaveSupply } from '../../hooks/useAaveSupply'
 import { useAaveWithdraw } from '../../hooks/useAaveWithdraw'
 import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
+import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import { validateAmount } from '../../utils/transferValidation'
+import ConnectWalletButton from '../wallet/ConnectWalletButton'
+import EmptyState from '../ui/EmptyState'
 import '../ui/Panel.css'
 
 type Mode = 'supply' | 'withdraw'
@@ -46,9 +49,11 @@ function AaveSupplyWithdrawForm() {
 
   if (!isConnected) {
     return (
-      <section className="panel">
-        <p className="panel-message">Connect your wallet to supply or withdraw on Aave.</p>
-      </section>
+      <EmptyState
+        title="Connect to use Aave"
+        description="Connect a Sepolia wallet to supply stablecoins or withdraw your Aave position."
+        action={<ConnectWalletButton />}
+      />
     )
   }
 
@@ -202,7 +207,22 @@ function AaveSupplyWithdrawForm() {
         </div>
 
         <div className="field">
-          <label htmlFor="aave-amount">Amount</label>
+          <div className="field-label-row">
+            <label htmlFor="aave-amount">Amount</label>
+            {mode === 'supply' && walletBalance !== undefined && (
+              <button
+                type="button"
+                className="btn--ghost"
+                disabled={isBusy || walletBalance === 0n}
+                onClick={() => {
+                  setAmountInput(formatTokenAmount(walletBalance, reserve.underlying.decimals))
+                  handleFieldChange()
+                }}
+              >
+                Max
+              </button>
+            )}
+          </div>
           <input
             id="aave-amount"
             type="text"
@@ -223,6 +243,14 @@ function AaveSupplyWithdrawForm() {
               {amountResult.error}
             </p>
           )}
+          <div className="field-balance">
+            <span>{mode === 'supply' ? 'Wallet balance' : 'Supplied balance'}</span>
+            <span className="field-balance-value">
+              {balanceForValidation === undefined
+                ? 'Loading…'
+                : `${formatTokenAmount(balanceForValidation, reserve.underlying.decimals)} ${reserve.symbol}`}
+            </span>
+          </div>
         </div>
 
         {mode === 'withdraw' && (
@@ -243,6 +271,51 @@ function AaveSupplyWithdrawForm() {
           </div>
         )}
 
+        {mode === 'supply' && (
+          <div className="transaction-progress" aria-label="Supply progress">
+            <div
+              className={`transaction-progress-step ${
+                supplyHook.status === 'approval_pending' ||
+                (supplyHook.status === 'wallet_confirmation' && supplyHook.approveTxHash === undefined)
+                  ? 'is-active'
+                  : supplyHook.status === 'supply_pending' || supplyHook.status === 'success'
+                    ? 'is-complete'
+                    : ''
+              }`}
+            >
+              1. Approve Aave
+            </div>
+            <div
+              className={`transaction-progress-step ${
+                supplyHook.status === 'supply_pending' ||
+                (supplyHook.status === 'wallet_confirmation' && supplyHook.approveTxHash !== undefined)
+                  ? 'is-active'
+                  : supplyHook.status === 'success'
+                    ? 'is-complete'
+                    : ''
+              }`}
+            >
+              2. Supply asset
+            </div>
+          </div>
+        )}
+
+        {amountResult?.valid && !withdrawAll && (
+          <div className="transaction-summary">
+            <p className="transaction-summary-title">{mode === 'supply' ? 'Supply summary' : 'Withdrawal summary'}</p>
+            <div className="transaction-summary-row">
+              <span>{mode === 'supply' ? 'Supply' : 'Withdraw'}</span>
+              <strong>{`${formatTokenAmount(amountResult.amount, reserve.underlying.decimals)} ${reserve.symbol}`}</strong>
+            </div>
+            {mode === 'supply' && (
+              <div className="transaction-summary-row">
+                <span>Allowance</span>
+                <strong>{allowance !== undefined && allowance >= amountResult.amount ? 'Already approved' : 'Approval required'}</strong>
+              </div>
+            )}
+          </div>
+        )}
+
         <button type="submit" className="btn" disabled={isBusy}>
           {statusLabel}
         </button>
@@ -256,19 +329,31 @@ function AaveSupplyWithdrawForm() {
       )}
 
       {activeHook.status === 'error' && activeHook.errorMessage && (
-        <p className="panel-message panel-message--error">{activeHook.errorMessage}</p>
+        <p className="panel-message panel-message--error" role="alert">
+          {activeHook.errorMessage}
+        </p>
       )}
 
       {activeHook.status === 'success' && (
-        <p className="panel-message panel-message--success">
+        <p className="panel-message panel-message--success" role="status">
           {mode === 'supply' ? 'Supply confirmed.' : 'Withdrawal confirmed.'}{' '}
           {mode === 'supply' && supplyHook.supplyTxHash && (
-            <a href={getExplorerTxUrl(supplyHook.supplyTxHash)} target="_blank" rel="noreferrer">
+            <a
+              href={getExplorerTxUrl(supplyHook.supplyTxHash)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="View Aave supply transaction on Sepolia Etherscan (opens in a new tab)"
+            >
               View on Etherscan
             </a>
           )}
           {mode === 'withdraw' && withdrawHook.txHash && (
-            <a href={getExplorerTxUrl(withdrawHook.txHash)} target="_blank" rel="noreferrer">
+            <a
+              href={getExplorerTxUrl(withdrawHook.txHash)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="View Aave withdrawal transaction on Sepolia Etherscan (opens in a new tab)"
+            >
               View on Etherscan
             </a>
           )}

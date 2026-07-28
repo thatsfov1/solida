@@ -4,6 +4,8 @@ import { sepoliaStablecoins, stablecoinChainId } from '../../config/tokens'
 import { useAaveReserveData } from '../../hooks/useAaveReserveData'
 import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
+import ConnectWalletButton from '../wallet/ConnectWalletButton'
+import EmptyState from '../ui/EmptyState'
 import '../ui/Panel.css'
 
 function AaveBalances() {
@@ -24,9 +26,11 @@ function AaveBalances() {
 
   if (!isConnected) {
     return (
-      <section className="panel panel--wide">
-        <p className="panel-message">Connect your wallet to view Aave staking balances.</p>
-      </section>
+      <EmptyState
+        title="Connect to view Aave balances"
+        description="Connect a Sepolia wallet to view your wallet and supplied aToken balances."
+        action={<ConnectWalletButton />}
+      />
     )
   }
 
@@ -66,9 +70,9 @@ function AaveBalances() {
         <table className="table">
           <thead>
             <tr>
-              <th>Token</th>
-              <th>Wallet balance</th>
-              <th>Supplied (aToken)</th>
+              <th scope="col">Token</th>
+              <th scope="col">Wallet balance</th>
+              <th scope="col">Supplied (aToken)</th>
             </tr>
           </thead>
           <tbody>

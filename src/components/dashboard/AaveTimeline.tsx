@@ -29,7 +29,7 @@ function AaveTimeline({
   const sortedEvents = useMemo(() => sortAndDedupe(events), [events])
 
   return (
-    <section className="panel">
+    <section className="panel panel--wide">
       <h2 className="panel-title">Supply / Withdraw Timeline</h2>
 
       {isUnavailable ? (
@@ -72,7 +72,13 @@ function AaveTimeline({
                   </div>
                   <div className="dashboard-timeline-side">
                     <span>{formatTokenAmount(event.amountRaw, event.amountDecimals)}</span>
-                    <a href={event.explorerUrl} target="_blank" rel="noreferrer" className="dashboard-timeline-meta">
+                    <a
+                      href={event.explorerUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="dashboard-timeline-meta"
+                      aria-label={`View ${event.operation} transaction on Sepolia Etherscan (opens in a new tab)`}
+                    >
                       View tx
                     </a>
                   </div>

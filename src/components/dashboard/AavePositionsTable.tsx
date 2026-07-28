@@ -50,17 +50,17 @@ function AavePositionsTable({ positions, isBalancesLoading, isHistoryLoading }: 
   ).filter((reason) => reason !== '')
 
   return (
-    <section className="panel">
+    <section className="panel panel--wide">
       <h2 className="panel-title">Positions</h2>
       <div className="table-scroll">
         <table className="table">
           <thead>
             <tr>
-              <th>Token</th>
-              <th>Wallet balance</th>
-              <th>Supplied (aToken)</th>
-              <th>Net principal</th>
-              <th>Estimated yield</th>
+              <th scope="col">Token</th>
+              <th scope="col">Wallet balance</th>
+              <th scope="col">Supplied (aToken)</th>
+              <th scope="col">Net principal</th>
+              <th scope="col">Estimated yield</th>
             </tr>
           </thead>
           <tbody>

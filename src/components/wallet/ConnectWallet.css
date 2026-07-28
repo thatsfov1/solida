@@ -12,6 +12,9 @@
 }
 
 .wallet-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 13px;
   color: var(--text-h);
 }
@@ -22,5 +25,31 @@
 }
 
 .wallet-network--unsupported {
-  color: var(--danger);
+  color: var(--warning);
+}
+
+.connect-wallet-action {
+  display: grid;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .wallet-bar {
+    gap: 8px;
+  }
+
+  .wallet-info {
+    max-width: 116px;
+  }
+
+  .wallet-bar > .btn--ghost:last-child {
+    display: none;
+  }
+
+  .wallet-network {
+    max-width: 116px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

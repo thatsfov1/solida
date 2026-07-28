@@ -5,8 +5,14 @@ import './AppLayout.css'
 function AppLayout() {
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="app-main">
+      <div className="testnet-notice" role="status">
+        Sepolia testnet · Use test funds only
+      </div>
+      <main id="main-content" className="app-main">
         <div className="container">
           <Outlet />
         </div>

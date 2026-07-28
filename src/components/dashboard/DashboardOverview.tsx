@@ -61,7 +61,7 @@ interface DashboardOverviewProps {
 
 function DashboardOverview({ summary, isBalancesLoading, isHistoryLoading }: DashboardOverviewProps) {
   return (
-    <section className="panel">
+    <section className="panel panel--wide">
       <h2 className="panel-title">Overview</h2>
       <p className="hint">
         Nominal totals assume each stablecoin holds its $1 peg - this app has no live price feed, so

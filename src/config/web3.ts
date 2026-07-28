@@ -1,6 +1,6 @@
 import { createWeb3Modal, defaultWagmiConfig } from '@web3modal/wagmi/react'
 import { QueryClient } from '@tanstack/react-query'
-import { polygon, sepolia } from 'wagmi/chains'
+import { sepolia } from 'wagmi/chains'
 import type { Chain } from 'viem'
 
 export const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID
@@ -11,12 +11,14 @@ if (!projectId) {
   )
 }
 
-// Sepolia is used during development, Polygon Mainnet is the production target.
-export const chains = [sepolia, polygon] as const satisfies readonly [Chain, ...Chain[]]
+// Solida is intentionally scoped to the Sepolia thesis demo. Enabling a network
+// without configured assets and protocol addresses would make it look supported
+// while every feature remains unavailable.
+export const chains = [sepolia] as const satisfies readonly [Chain, ...Chain[]]
 
 const metadata = {
-  name: 'Crypto Wallet',
-  description: 'Stablecoin wallet for USDC, USDT and DAI',
+  name: 'Solida',
+  description: 'Stablecoin wallet demo for USDC, USDT and DAI on Sepolia',
   url: window.location.origin,
   icons: [`${window.location.origin}/favicon.svg`],
 }

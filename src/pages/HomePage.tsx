@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import '../components/ui/Panel.css'
 import './HomePage.css'
 
-const CAPABILITIES = ['Wallet', 'Transfer', 'Aave Staking']
+const CAPABILITIES = ['Wallet', 'Transfer', 'Aave Staking', 'Activity', 'Dashboard']
 
 const MOCK_TOKENS = [
   { symbol: 'USDC', amount: '6,200.00' },
@@ -27,6 +27,9 @@ function HomePage() {
           </Link>
           <Link to="/transfer" className="btn--outline">
             Send a Transfer
+          </Link>
+          <Link to="/dashboard" className="btn--outline">
+            View Dashboard
           </Link>
         </div>
 

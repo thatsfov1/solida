@@ -8,19 +8,3 @@
   font-size: 11px;
   color: var(--text);
 }
-
-.history-copy {
-  font: inherit;
-  font-size: 11px;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1px 6px;
-  cursor: pointer;
-}
-
-.history-copy:hover {
-  border-color: var(--accent-border);
-  color: var(--accent);
-}

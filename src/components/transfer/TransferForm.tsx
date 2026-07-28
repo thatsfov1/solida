@@ -4,9 +4,14 @@ import { getExplorerTxUrl, sepoliaStablecoins, stablecoinChainId } from '../../c
 import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
 import { useStablecoinTransfer } from '../../hooks/useStablecoinTransfer'
 import { useUsernameResolution } from '../../hooks/useUsernameResolution'
+import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import { resolveRecipient } from '../../utils/recipientResolution'
+import { shortenHash } from '../../utils/shortenHash'
 import { validateAmount } from '../../utils/transferValidation'
+import ConnectWalletButton from '../wallet/ConnectWalletButton'
+import CopyButton from '../ui/CopyButton'
+import EmptyState from '../ui/EmptyState'
 import '../ui/Panel.css'
 
 function TransferForm() {
@@ -71,9 +76,11 @@ function TransferForm() {
 
   if (!isConnected) {
     return (
-      <section className="panel">
-        <p className="panel-message">Connect your wallet to send a stablecoin transfer.</p>
-      </section>
+      <EmptyState
+        title="Connect to send"
+        description="Connect a Sepolia wallet to send supported stablecoins."
+        action={<ConnectWalletButton />}
+      />
     )
   }
 
@@ -138,6 +145,7 @@ function TransferForm() {
                 <>
                   <span className="recipient-source-badge">@username</span> resolved to{' '}
                   <span className="recipient-resolved-address">{recipientOutcome.result.address}</span>
+                  <CopyButton value={recipientOutcome.result.address} label="resolved recipient address" />
                 </>
               ) : (
                 <>
@@ -145,6 +153,7 @@ function TransferForm() {
                     address
                   </span>{' '}
                   <span className="recipient-resolved-address">{recipientOutcome.result.address}</span>
+                  <CopyButton value={recipientOutcome.result.address} label="recipient address" />
                 </>
               )}
             </p>
@@ -157,7 +166,22 @@ function TransferForm() {
         </div>
 
         <div className="field">
-          <label htmlFor="transfer-amount">Amount</label>
+          <div className="field-label-row">
+            <label htmlFor="transfer-amount">Amount</label>
+            {tokenBalance !== undefined && (
+              <button
+                type="button"
+                className="btn--ghost"
+                disabled={isBusy || tokenBalance === 0n}
+                onClick={() => {
+                  setAmountInput(formatTokenAmount(tokenBalance, token.decimals))
+                  handleFieldChange()
+                }}
+              >
+                Max
+              </button>
+            )}
+          </div>
           <input
             id="transfer-amount"
             type="text"
@@ -178,7 +202,27 @@ function TransferForm() {
               {amountResult.error}
             </p>
           )}
+          <div className="field-balance">
+            <span>Available</span>
+            <span className="field-balance-value">
+              {tokenBalance === undefined ? 'Loading…' : `${formatTokenAmount(tokenBalance, token.decimals)} ${token.symbol}`}
+            </span>
+          </div>
         </div>
+
+        {recipientResult?.valid && amountResult.valid && (
+          <div className="transaction-summary">
+            <p className="transaction-summary-title">Review transfer</p>
+            <div className="transaction-summary-row">
+              <span>Send</span>
+              <strong>{`${formatTokenAmount(amountResult.amount, token.decimals)} ${token.symbol}`}</strong>
+            </div>
+            <div className="transaction-summary-row">
+              <span>To</span>
+              <strong>{shortenHash(recipientResult.address)}</strong>
+            </div>
+          </div>
+        )}
 
         <button type="submit" className="btn" disabled={isBusy}>
           {status === 'wallet_confirmation'
@@ -190,13 +234,20 @@ function TransferForm() {
       </form>
 
       {status === 'error' && errorMessage && (
-        <p className="panel-message panel-message--error">{errorMessage}</p>
+        <p className="panel-message panel-message--error" role="alert">
+          {errorMessage}
+        </p>
       )}
 
       {status === 'success' && txHash && (
-        <p className="panel-message panel-message--success">
+        <p className="panel-message panel-message--success" role="status">
           Transfer confirmed.{' '}
-          <a href={getExplorerTxUrl(txHash)} target="_blank" rel="noreferrer">
+          <a
+            href={getExplorerTxUrl(txHash)}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="View transfer transaction on Sepolia Etherscan (opens in a new tab)"
+          >
             View on Etherscan
           </a>
         </p>

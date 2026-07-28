@@ -12,6 +12,9 @@ import {
   normalizeUsernameInput,
 } from '../../utils/usernameInput'
 import '../ui/Panel.css'
+import CopyButton from '../ui/CopyButton'
+import EmptyState from '../ui/EmptyState'
+import ConnectWalletButton from './ConnectWalletButton'
 import './WalletSummary.css'
 import './UsernameManager.css'
 
@@ -56,10 +59,11 @@ function UsernameManager() {
 
   if (!isConnected) {
     return (
-      <section className="panel">
-        <h2 className="panel-title">Username</h2>
-        <p className="panel-message">Connect your wallet to manage your @username.</p>
-      </section>
+      <EmptyState
+        title="Connect to manage a username"
+        description="Connect a Sepolia wallet to register or update your app-specific @username."
+        action={<ConnectWalletButton />}
+      />
     )
   }
 
@@ -121,15 +125,22 @@ function UsernameManager() {
 
   const statusMessage =
     status === 'error' && errorMessage ? (
-      <p className="panel-message panel-message--error">{errorMessage}</p>
+      <p className="panel-message panel-message--error" role="alert">
+        {errorMessage}
+      </p>
     ) : status === 'success' && txHash ? (
-      <p className="panel-message panel-message--success">
+      <p className="panel-message panel-message--success" role="status">
         {action === 'release'
           ? 'Username released.'
           : action === 'change'
             ? 'Username changed.'
             : 'Username registered.'}{' '}
-        <a href={getExplorerTxUrl(txHash)} target="_blank" rel="noreferrer">
+        <a
+          href={getExplorerTxUrl(txHash)}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`View username transaction on Sepolia Etherscan (opens in a new tab)`}
+        >
           View on Etherscan
         </a>
       </p>
@@ -183,7 +194,10 @@ function UsernameManager() {
       <dl className="wallet-summary-list">
         <div className="wallet-summary-row">
           <dt>Address</dt>
-          <dd>{address ? shortenHash(address) : '—'}</dd>
+          <dd className="wallet-summary-value">
+            <span className="wallet-summary-address">{address ? shortenHash(address) : '—'}</span>
+            {address && <CopyButton value={address} label="wallet address" />}
+          </dd>
         </div>
         <div className="wallet-summary-row">
           <dt>Username</dt>

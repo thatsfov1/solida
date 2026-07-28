@@ -2,6 +2,8 @@ import { useConnection } from 'wagmi'
 import { stablecoinChainId } from '../../config/tokens'
 import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
+import ConnectWalletButton from '../wallet/ConnectWalletButton'
+import EmptyState from '../ui/EmptyState'
 import '../ui/Panel.css'
 
 function StablecoinBalances() {
@@ -10,9 +12,11 @@ function StablecoinBalances() {
 
   if (!isConnected) {
     return (
-      <section className="panel panel--wide">
-        <p className="panel-message">Connect your wallet to view stablecoin balances.</p>
-      </section>
+      <EmptyState
+        title="Connect to view balances"
+        description="Connect a Sepolia wallet to view your supported stablecoin balances."
+        action={<ConnectWalletButton />}
+      />
     )
   }
 
@@ -42,8 +46,8 @@ function StablecoinBalances() {
         <table className="table">
           <thead>
             <tr>
-              <th>Token</th>
-              <th>Balance</th>
+              <th scope="col">Token</th>
+              <th scope="col">Balance</th>
             </tr>
           </thead>
           <tbody>

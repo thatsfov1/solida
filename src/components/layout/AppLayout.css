@@ -8,3 +8,30 @@
   flex: 1;
   padding-top: 8px;
 }
+
+.testnet-notice {
+  padding: 7px var(--container-gutter);
+  border-bottom: 1px solid var(--border);
+  color: var(--warning);
+  background: var(--warning-bg);
+  font-size: 11px;
+  text-align: center;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  color: #fff;
+  background: var(--text-h);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}

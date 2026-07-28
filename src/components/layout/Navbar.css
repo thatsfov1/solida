@@ -11,13 +11,14 @@
 }
 
 .navbar-brand {
-  font-size: 16px;
+  font-size: 20px;
   letter-spacing: 0.06em;
   text-transform: lowercase;
   background: var(--accent-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  font-family: var(--mono) !important;
   text-decoration: none;
   flex-shrink: 0;
 }
