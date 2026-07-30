@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import './CopyButton.css'
+import { cx } from './classNames'
+import { Tooltip } from './Tooltip'
 
 interface CopyButtonProps {
   value: string
@@ -48,15 +49,19 @@ function CopyButton({ value, label, className = '' }: CopyButtonProps) {
 
   return (
     <>
-      <button
-        type="button"
-        className={`copy-button ${className}`.trim()}
-        onClick={handleCopy}
-        aria-label={feedback}
-        title={feedback}
-      >
-        <span aria-hidden="true">{status === 'copied' ? 'Copied' : 'Copy'}</span>
-      </button>
+      <Tooltip content={feedback}>
+        <button
+          type="button"
+          className={cx(
+            'min-h-[28px] py-[3px] px-2 border border-border rounded-md text-text bg-bg [font:inherit] text-[11px] cursor-pointer hover:text-accent hover:border-accent-border focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2',
+            className,
+          )}
+          onClick={handleCopy}
+          aria-label={feedback}
+        >
+          <span aria-hidden="true">{status === 'copied' ? 'Copied' : 'Copy'}</span>
+        </button>
+      </Tooltip>
       <span className="sr-only" aria-live="polite">
         {status === 'idle' ? '' : feedback}
       </span>

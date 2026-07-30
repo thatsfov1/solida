@@ -8,8 +8,18 @@ import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import type { HistoryFilter } from '../../utils/transactionFilter'
 import type { HistoryOperation } from '../../types/transaction'
 import CopyButton from '../ui/CopyButton'
-import '../ui/Panel.css'
-import './TransactionHistory.css'
+import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
+import {
+  AMOUNT,
+  BTN_GHOST,
+  BTN_ROW,
+  TABLE,
+  TABLE_SCROLL,
+  TABLE_TD,
+  TABLE_TH,
+  TABLE_TR_LAST,
+  btnToggleClass,
+} from '../ui/classNames'
 
 const FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -32,35 +42,35 @@ function TransactionHistory() {
 
   if (!isConnected) {
     return (
-      <section className="panel panel--wide">
-        <p className="panel-message">Connect your wallet to view transaction history.</p>
-      </section>
+      <Panel wide>
+        <PanelMessage>Connect your wallet to view transaction history.</PanelMessage>
+      </Panel>
     )
   }
 
   if (isWrongNetwork) {
     return (
-      <section className="panel panel--wide">
-        <p className="panel-message panel-message--warning">
+      <Panel wide>
+        <PanelMessage variant="warning">
           Transaction history is only available on Sepolia (chain {historyChainId}). Switch
           networks to view it.
-        </p>
-      </section>
+        </PanelMessage>
+      </Panel>
     )
   }
 
   const isLoading = transfer.isLoading || (!aave.isUnavailable && aave.isLoading)
 
   return (
-    <section className="panel">
-      <h2 className="panel-title">Transaction History</h2>
+    <Panel>
+      <PanelTitle>Transaction History</PanelTitle>
 
-      <div className="btn-row" role="group" aria-label="Filter transactions">
+      <div className={BTN_ROW} role="group" aria-label="Filter transactions">
         {FILTERS.map((option) => (
           <button
             key={option.value}
             type="button"
-            className={filter === option.value ? 'btn--toggle is-active' : 'btn--toggle'}
+            className={btnToggleClass(filter === option.value)}
             aria-pressed={filter === option.value}
             onClick={() => setFilter(option.value)}
           >
@@ -70,64 +80,74 @@ function TransactionHistory() {
       </div>
 
       {transfer.missingApiKey && (
-        <p className="panel-message panel-message--warning">
+        <PanelMessage variant="warning">
           Transfer history needs an Etherscan API key. Set VITE_ETHERSCAN_API_KEY in .env (see
           .env.example) to enable it.
-        </p>
+        </PanelMessage>
       )}
 
       {transfer.isError && (
-        <p className="panel-message panel-message--error">
+        <PanelMessage variant="error">
           {transfer.errorMessage ?? 'Could not load transfer history.'}{' '}
-          <button type="button" className="btn--ghost" onClick={transfer.refetch}>
+          <button type="button" className={BTN_GHOST} onClick={transfer.refetch}>
             Retry
           </button>
-        </p>
+        </PanelMessage>
       )}
 
       {aave.isUnavailable ? (
-        <p className="panel-message panel-message--warning">
+        <PanelMessage variant="warning">
           Aave staking history is unavailable: no Sepolia subgraph is configured. Transfer history
           above is unaffected.
-        </p>
+        </PanelMessage>
       ) : (
         aave.isError && (
-          <p className="panel-message panel-message--error">
+          <PanelMessage variant="error">
             {aave.errorMessage ?? 'Could not load Aave staking history.'}{' '}
-            <button type="button" className="btn--ghost" onClick={aave.refetch}>
+            <button type="button" className={BTN_GHOST} onClick={aave.refetch}>
               Retry
             </button>
-          </p>
+          </PanelMessage>
         )
       )}
 
       {isLoading && transactions.length === 0 ? (
-        <p className="panel-message">Loading transaction history…</p>
+        <PanelMessage>Loading transaction history…</PanelMessage>
       ) : transactions.length === 0 ? (
-        <p className="panel-message">No transactions found.</p>
+        <PanelMessage>No transactions found.</PanelMessage>
       ) : (
-        <div className="table-scroll">
-          <table className="table">
+        <div className={TABLE_SCROLL}>
+          <table className={TABLE}>
             <thead>
               <tr>
-                <th scope="col">Type</th>
-                <th scope="col">Token</th>
-                <th scope="col">Amount</th>
-                <th scope="col">Time</th>
-                <th scope="col">Tx</th>
+                <th scope="col" className={TABLE_TH}>
+                  Type
+                </th>
+                <th scope="col" className={TABLE_TH}>
+                  Token
+                </th>
+                <th scope="col" className={TABLE_TH}>
+                  Amount
+                </th>
+                <th scope="col" className={TABLE_TH}>
+                  Time
+                </th>
+                <th scope="col" className={TABLE_TH}>
+                  Tx
+                </th>
               </tr>
             </thead>
             <tbody>
               {transactions.map((tx) => (
-                <tr key={tx.id}>
-                  <td>{OPERATION_LABEL[tx.operation]}</td>
-                  <td>{tx.tokenSymbol}</td>
-                  <td className="amount">{formatTokenAmount(tx.amountRaw, tx.amountDecimals)}</td>
-                  <td>
-                    <span className="history-time">{formatRelativeTime(tx.timestamp)}</span>
+                <tr key={tx.id} className={TABLE_TR_LAST}>
+                  <td className={TABLE_TD}>{OPERATION_LABEL[tx.operation]}</td>
+                  <td className={TABLE_TD}>{tx.tokenSymbol}</td>
+                  <td className={`${TABLE_TD} ${AMOUNT}`}>{formatTokenAmount(tx.amountRaw, tx.amountDecimals)}</td>
+                  <td className={TABLE_TD}>
+                    <span className="text-[11px] text-text">{formatRelativeTime(tx.timestamp)}</span>
                   </td>
-                  <td>
-                    <span className="history-hash">
+                  <td className={TABLE_TD}>
+                    <span className="inline-flex items-center gap-1.5">
                       <a
                         href={tx.explorerUrl}
                         target="_blank"
@@ -136,7 +156,7 @@ function TransactionHistory() {
                       >
                         {shortenHash(tx.hash)}
                       </a>
-                      <CopyButton value={tx.hash} label="transaction hash" className="history-copy" />
+                      <CopyButton value={tx.hash} label="transaction hash" />
                     </span>
                   </td>
                 </tr>
@@ -149,14 +169,14 @@ function TransactionHistory() {
       {transfer.hasMore && (
         <button
           type="button"
-          className="btn--ghost"
+          className={BTN_GHOST}
           onClick={transfer.fetchMore}
           disabled={transfer.isFetchingMore}
         >
           {transfer.isFetchingMore ? 'Loading…' : 'Load more'}
         </button>
       )}
-    </section>
+    </Panel>
   )
 }
 

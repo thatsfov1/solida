@@ -4,7 +4,9 @@ import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import ConnectWalletButton from '../wallet/ConnectWalletButton'
 import EmptyState from '../ui/EmptyState'
-import '../ui/Panel.css'
+import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
+import { TokenCell } from '../ui/TokenCell'
+import { AMOUNT, BTN_GHOST, TABLE, TABLE_SCROLL, TABLE_TD, TABLE_TH, TABLE_TR_LAST } from '../ui/classNames'
 
 function StablecoinBalances() {
   const { isConnected } = useConnection()
@@ -22,44 +24,45 @@ function StablecoinBalances() {
 
   if (isWrongNetwork) {
     return (
-      <section className="panel panel--wide">
-        <p className="panel-message panel-message--warning">
+      <Panel wide>
+        <PanelMessage variant="warning">
           Stablecoin balances are only available on Sepolia (chain {stablecoinChainId}). Switch
           networks to view them.
-        </p>
-      </section>
+        </PanelMessage>
+      </Panel>
     )
   }
 
   return (
-    <section className="panel">
-      <h2 className="panel-title">Stablecoin Balances</h2>
+    <Panel>
+      <PanelTitle>Stablecoin Balances</PanelTitle>
       {isError && (
-        <p className="panel-message panel-message--error">
+        <PanelMessage variant="error">
           Could not load balances.{' '}
-          <button type="button" className="btn--ghost" onClick={() => refetch()}>
+          <button type="button" className={BTN_GHOST} onClick={() => refetch()}>
             Retry
           </button>
-        </p>
+        </PanelMessage>
       )}
-      <div className="table-scroll">
-        <table className="table">
+      <div className={TABLE_SCROLL}>
+        <table className={TABLE}>
           <thead>
             <tr>
-              <th scope="col">Token</th>
-              <th scope="col">Balance</th>
+              <th scope="col" className={TABLE_TH}>
+                Token
+              </th>
+              <th scope="col" className={TABLE_TH}>
+                Balance
+              </th>
             </tr>
           </thead>
           <tbody>
             {balances.map(({ token, balance, isError: tokenIsError }) => (
-              <tr key={token.address}>
-                <td>
-                  <div className="token">
-                    <span className="token-symbol">{token.symbol}</span>
-                    <span className="token-name">{token.name}</span>
-                  </div>
+              <tr key={token.address} className={TABLE_TR_LAST}>
+                <td className={TABLE_TD}>
+                  <TokenCell symbol={token.symbol} name={token.name} />
                 </td>
-                <td className="amount">
+                <td className={`${TABLE_TD} ${AMOUNT}`}>
                   {tokenIsError
                     ? 'Error'
                     : isLoading && balance === undefined
@@ -73,7 +76,7 @@ function StablecoinBalances() {
           </tbody>
         </table>
       </div>
-    </section>
+    </Panel>
   )
 }
 

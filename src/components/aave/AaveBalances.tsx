@@ -6,7 +6,19 @@ import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import ConnectWalletButton from '../wallet/ConnectWalletButton'
 import EmptyState from '../ui/EmptyState'
-import '../ui/Panel.css'
+import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
+import { TokenCell } from '../ui/TokenCell'
+import {
+  AMOUNT,
+  AMOUNT_MUTED,
+  BTN_GHOST,
+  NOTE,
+  TABLE,
+  TABLE_SCROLL,
+  TABLE_TD,
+  TABLE_TH,
+  TABLE_TR_LAST,
+} from '../ui/classNames'
 
 function AaveBalances() {
   const { isConnected } = useConnection()
@@ -36,12 +48,12 @@ function AaveBalances() {
 
   if (isWrongNetwork) {
     return (
-      <section className="panel panel--wide">
-        <p className="panel-message panel-message--warning">
+      <Panel wide>
+        <PanelMessage variant="warning">
           Aave staking is only available on Sepolia (chain {stablecoinChainId}). Switch networks to
           view it.
-        </p>
-      </section>
+        </PanelMessage>
+      </Panel>
     )
   }
 
@@ -49,14 +61,14 @@ function AaveBalances() {
   const isError = isWalletError || isAaveError
 
   return (
-    <section className="panel">
-      <h2 className="panel-title">Aave Staking</h2>
+    <Panel>
+      <PanelTitle>Aave Staking</PanelTitle>
       {isError && (
-        <p className="panel-message panel-message--error">
+        <PanelMessage variant="error">
           Could not load Aave data.{' '}
           <button
             type="button"
-            className="btn--ghost"
+            className={BTN_GHOST}
             onClick={() => {
               refetchWallet()
               refetchAave()
@@ -64,15 +76,21 @@ function AaveBalances() {
           >
             Retry
           </button>
-        </p>
+        </PanelMessage>
       )}
-      <div className="table-scroll">
-        <table className="table">
+      <div className={TABLE_SCROLL}>
+        <table className={TABLE}>
           <thead>
             <tr>
-              <th scope="col">Token</th>
-              <th scope="col">Wallet balance</th>
-              <th scope="col">Supplied (aToken)</th>
+              <th scope="col" className={TABLE_TH}>
+                Token
+              </th>
+              <th scope="col" className={TABLE_TH}>
+                Wallet balance
+              </th>
+              <th scope="col" className={TABLE_TH}>
+                Supplied (aToken)
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -86,14 +104,11 @@ function AaveBalances() {
                 : undefined
 
               return (
-                <tr key={token.address}>
-                  <td>
-                    <div className="token">
-                      <span className="token-symbol">{token.symbol}</span>
-                      <span className="token-name">{token.name}</span>
-                    </div>
+                <tr key={token.address} className={TABLE_TR_LAST}>
+                  <td className={TABLE_TD}>
+                    <TokenCell symbol={token.symbol} name={token.name} />
                   </td>
-                  <td className="amount">
+                  <td className={`${TABLE_TD} ${AMOUNT}`}>
                     {walletEntry?.isError
                       ? 'Error'
                       : isLoading && walletEntry?.balance === undefined
@@ -102,9 +117,9 @@ function AaveBalances() {
                           ? formatTokenAmount(walletEntry.balance, token.decimals)
                           : '—'}
                   </td>
-                  <td className="amount">
+                  <td className={`${TABLE_TD} ${AMOUNT}`}>
                     {!reserve ? (
-                      <span className="amount--muted">Not available on Aave Sepolia</span>
+                      <span className={AMOUNT_MUTED}>Not available on Aave Sepolia</span>
                     ) : reserveEntry?.isError ? (
                       'Error'
                     ) : isLoading && reserveEntry?.aTokenBalance === undefined ? (
@@ -121,13 +136,13 @@ function AaveBalances() {
           </tbody>
         </table>
       </div>
-      <p className="note">
+      <p className={NOTE}>
         Supplied balances include accrued interest: an aToken balance is a single rebasing figure
         representing principal plus yield, not two separate numbers. Splitting out interest earned
         would require indexing each wallet&apos;s historical supply and withdraw events, which this
         frontend-only app does not do, so only the current combined balance is shown.
       </p>
-    </section>
+    </Panel>
   )
 }
 

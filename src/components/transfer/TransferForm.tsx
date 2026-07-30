@@ -12,7 +12,25 @@ import { validateAmount } from '../../utils/transferValidation'
 import ConnectWalletButton from '../wallet/ConnectWalletButton'
 import CopyButton from '../ui/CopyButton'
 import EmptyState from '../ui/EmptyState'
-import '../ui/Panel.css'
+import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
+import {
+  BTN,
+  BTN_GHOST,
+  FIELD,
+  FIELD_ERROR,
+  FIELD_INPUT,
+  FIELD_LABEL,
+  FIELD_LABEL_ROW,
+  HINT,
+  RECIPIENT_BADGE,
+  RECIPIENT_BADGE_ADDRESS,
+  RECIPIENT_RESOLVED_ADDRESS,
+  TRANSACTION_SUMMARY,
+  TRANSACTION_SUMMARY_ROW,
+  TRANSACTION_SUMMARY_ROW_STRONG,
+  TRANSACTION_SUMMARY_TITLE,
+  cx,
+} from '../ui/classNames'
 
 function TransferForm() {
   const { address, isConnected, chainId } = useConnection()
@@ -86,25 +104,28 @@ function TransferForm() {
 
   if (isWrongNetwork) {
     return (
-      <section className="panel">
-        <p className="panel-message panel-message--warning">
+      <Panel>
+        <PanelMessage variant="warning">
           Transfers are only available on Sepolia (chain {stablecoinChainId}). Switch networks to
           send a transfer.
-        </p>
-      </section>
+        </PanelMessage>
+      </Panel>
     )
   }
 
   return (
-    <section className="panel">
-      <h2 className="panel-title">Send Stablecoin</h2>
+    <Panel>
+      <PanelTitle>Send Stablecoin</PanelTitle>
       <form onSubmit={handleSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="transfer-token">Token</label>
+        <div className={FIELD}>
+          <label htmlFor="transfer-token" className={FIELD_LABEL}>
+            Token
+          </label>
           <select
             id="transfer-token"
             value={symbol}
             disabled={isBusy}
+            className={FIELD_INPUT}
             onChange={(event) => {
               setSymbol(event.target.value)
               handleFieldChange()
@@ -118,8 +139,10 @@ function TransferForm() {
           </select>
         </div>
 
-        <div className="field">
-          <label htmlFor="transfer-recipient">Recipient address or @username</label>
+        <div className={FIELD}>
+          <label htmlFor="transfer-recipient" className={FIELD_LABEL}>
+            Recipient address or @username
+          </label>
           <input
             id="transfer-recipient"
             type="text"
@@ -131,47 +154,48 @@ function TransferForm() {
             disabled={isBusy}
             aria-invalid={showRecipientError}
             aria-describedby={showRecipientError ? 'transfer-recipient-error' : undefined}
+            className={FIELD_INPUT}
             onChange={(event) => {
               setRecipientInput(event.target.value)
               handleFieldChange()
             }}
           />
           {recipientOutcome.status === 'resolving' && (
-            <p className="hint">Resolving @{usernameResolution.normalizedUsername}…</p>
+            <p className={HINT}>Resolving @{usernameResolution.normalizedUsername}…</p>
           )}
           {recipientOutcome.status === 'resolved' && recipientOutcome.result.valid && (
-            <p className="hint">
+            <p className={HINT}>
               {recipientOutcome.source === 'username' ? (
                 <>
-                  <span className="recipient-source-badge">@username</span> resolved to{' '}
-                  <span className="recipient-resolved-address">{recipientOutcome.result.address}</span>
+                  <span className={RECIPIENT_BADGE}>@username</span> resolved to{' '}
+                  <span className={RECIPIENT_RESOLVED_ADDRESS}>{recipientOutcome.result.address}</span>
                   <CopyButton value={recipientOutcome.result.address} label="resolved recipient address" />
                 </>
               ) : (
                 <>
-                  <span className="recipient-source-badge recipient-source-badge--address">
-                    address
-                  </span>{' '}
-                  <span className="recipient-resolved-address">{recipientOutcome.result.address}</span>
+                  <span className={cx(RECIPIENT_BADGE, RECIPIENT_BADGE_ADDRESS)}>address</span>{' '}
+                  <span className={RECIPIENT_RESOLVED_ADDRESS}>{recipientOutcome.result.address}</span>
                   <CopyButton value={recipientOutcome.result.address} label="recipient address" />
                 </>
               )}
             </p>
           )}
           {showRecipientError && recipientErrorMessage && (
-            <p id="transfer-recipient-error" className="field-error">
+            <p id="transfer-recipient-error" className={FIELD_ERROR}>
               {recipientErrorMessage}
             </p>
           )}
         </div>
 
-        <div className="field">
-          <div className="field-label-row">
-            <label htmlFor="transfer-amount">Amount</label>
+        <div className={FIELD}>
+          <div className={FIELD_LABEL_ROW}>
+            <label htmlFor="transfer-amount" className={FIELD_LABEL}>
+              Amount
+            </label>
             {tokenBalance !== undefined && (
               <button
                 type="button"
-                className="btn--ghost"
+                className={cx(BTN_GHOST, 'min-h-[28px]')}
                 disabled={isBusy || tokenBalance === 0n}
                 onClick={() => {
                   setAmountInput(formatTokenAmount(tokenBalance, token.decimals))
@@ -192,39 +216,40 @@ function TransferForm() {
             disabled={isBusy}
             aria-invalid={showAmountError}
             aria-describedby={showAmountError ? 'transfer-amount-error' : undefined}
+            className={FIELD_INPUT}
             onChange={(event) => {
               setAmountInput(event.target.value)
               handleFieldChange()
             }}
           />
           {showAmountError && !amountResult.valid && (
-            <p id="transfer-amount-error" className="field-error">
+            <p id="transfer-amount-error" className={FIELD_ERROR}>
               {amountResult.error}
             </p>
           )}
-          <div className="field-balance">
+          <div className="flex items-center justify-between gap-3 text-text text-[11px]">
             <span>Available</span>
-            <span className="field-balance-value">
+            <span className="text-text-h font-mono">
               {tokenBalance === undefined ? 'Loading…' : `${formatTokenAmount(tokenBalance, token.decimals)} ${token.symbol}`}
             </span>
           </div>
         </div>
 
         {recipientResult?.valid && amountResult.valid && (
-          <div className="transaction-summary">
-            <p className="transaction-summary-title">Review transfer</p>
-            <div className="transaction-summary-row">
+          <div className={TRANSACTION_SUMMARY}>
+            <p className={TRANSACTION_SUMMARY_TITLE}>Review transfer</p>
+            <div className={TRANSACTION_SUMMARY_ROW}>
               <span>Send</span>
-              <strong>{`${formatTokenAmount(amountResult.amount, token.decimals)} ${token.symbol}`}</strong>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>{`${formatTokenAmount(amountResult.amount, token.decimals)} ${token.symbol}`}</strong>
             </div>
-            <div className="transaction-summary-row">
+            <div className={TRANSACTION_SUMMARY_ROW}>
               <span>To</span>
-              <strong>{shortenHash(recipientResult.address)}</strong>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>{shortenHash(recipientResult.address)}</strong>
             </div>
           </div>
         )}
 
-        <button type="submit" className="btn" disabled={isBusy}>
+        <button type="submit" className={BTN} disabled={isBusy}>
           {status === 'wallet_confirmation'
             ? 'Confirm in wallet…'
             : status === 'pending'
@@ -234,13 +259,13 @@ function TransferForm() {
       </form>
 
       {status === 'error' && errorMessage && (
-        <p className="panel-message panel-message--error" role="alert">
+        <PanelMessage variant="error" role="alert">
           {errorMessage}
-        </p>
+        </PanelMessage>
       )}
 
       {status === 'success' && txHash && (
-        <p className="panel-message panel-message--success" role="status">
+        <PanelMessage variant="success" role="status">
           Transfer confirmed.{' '}
           <a
             href={getExplorerTxUrl(txHash)}
@@ -250,9 +275,9 @@ function TransferForm() {
           >
             View on Etherscan
           </a>
-        </p>
+        </PanelMessage>
       )}
-    </section>
+    </Panel>
   )
 }
 

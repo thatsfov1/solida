@@ -12,7 +12,29 @@ import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
 import { validateAmount } from '../../utils/transferValidation'
 import ConnectWalletButton from '../wallet/ConnectWalletButton'
 import EmptyState from '../ui/EmptyState'
-import '../ui/Panel.css'
+import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
+import {
+  BTN,
+  BTN_GHOST,
+  BTN_ROW,
+  FIELD,
+  FIELD_CHECKBOX_LABEL,
+  FIELD_ERROR,
+  FIELD_INPUT,
+  FIELD_LABEL,
+  FIELD_LABEL_ROW,
+  HINT,
+  TRANSACTION_PROGRESS,
+  TRANSACTION_PROGRESS_STEP,
+  TRANSACTION_PROGRESS_STEP_ACTIVE,
+  TRANSACTION_PROGRESS_STEP_COMPLETE,
+  TRANSACTION_SUMMARY,
+  TRANSACTION_SUMMARY_ROW,
+  TRANSACTION_SUMMARY_ROW_STRONG,
+  TRANSACTION_SUMMARY_TITLE,
+  btnToggleClass,
+  cx,
+} from '../ui/classNames'
 
 type Mode = 'supply' | 'withdraw'
 
@@ -59,22 +81,22 @@ function AaveSupplyWithdrawForm() {
 
   if (isWrongNetwork) {
     return (
-      <section className="panel">
-        <p className="panel-message panel-message--warning">
+      <Panel>
+        <PanelMessage variant="warning">
           Aave staking is only available on Sepolia (chain {stablecoinChainId}). Switch networks to
           continue.
-        </p>
-      </section>
+        </PanelMessage>
+      </Panel>
     )
   }
 
   if (aaveSepoliaReserves.length === 0) {
     return (
-      <section className="panel">
-        <p className="panel-message panel-message--warning">
+      <Panel>
+        <PanelMessage variant="warning">
           No supported Aave reserves are configured for this app&apos;s tokens on Sepolia.
-        </p>
-      </section>
+        </PanelMessage>
+      </Panel>
     )
   }
 
@@ -160,13 +182,13 @@ function AaveSupplyWithdrawForm() {
               : 'Withdraw'
 
   return (
-    <section className="panel">
-      <h2 className="panel-title">Supply / Withdraw</h2>
+    <Panel>
+      <PanelTitle>Supply / Withdraw</PanelTitle>
 
-      <div className="btn-row" role="group" aria-label="Action">
+      <div className={BTN_ROW} role="group" aria-label="Action">
         <button
           type="button"
-          className={mode === 'supply' ? 'btn--toggle is-active' : 'btn--toggle'}
+          className={btnToggleClass(mode === 'supply')}
           aria-pressed={mode === 'supply'}
           disabled={isBusy}
           onClick={() => handleModeChange('supply')}
@@ -175,7 +197,7 @@ function AaveSupplyWithdrawForm() {
         </button>
         <button
           type="button"
-          className={mode === 'withdraw' ? 'btn--toggle is-active' : 'btn--toggle'}
+          className={btnToggleClass(mode === 'withdraw')}
           aria-pressed={mode === 'withdraw'}
           disabled={isBusy}
           onClick={() => handleModeChange('withdraw')}
@@ -185,12 +207,15 @@ function AaveSupplyWithdrawForm() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="aave-token">Token</label>
+        <div className={FIELD}>
+          <label htmlFor="aave-token" className={FIELD_LABEL}>
+            Token
+          </label>
           <select
             id="aave-token"
             value={reserve.symbol}
             disabled={isBusy}
+            className={FIELD_INPUT}
             onChange={(event) => {
               setSymbol(event.target.value)
               setAmountInput('')
@@ -206,13 +231,15 @@ function AaveSupplyWithdrawForm() {
           </select>
         </div>
 
-        <div className="field">
-          <div className="field-label-row">
-            <label htmlFor="aave-amount">Amount</label>
+        <div className={FIELD}>
+          <div className={FIELD_LABEL_ROW}>
+            <label htmlFor="aave-amount" className={FIELD_LABEL}>
+              Amount
+            </label>
             {mode === 'supply' && walletBalance !== undefined && (
               <button
                 type="button"
-                className="btn--ghost"
+                className={cx(BTN_GHOST, 'min-h-[28px]')}
                 disabled={isBusy || walletBalance === 0n}
                 onClick={() => {
                   setAmountInput(formatTokenAmount(walletBalance, reserve.underlying.decimals))
@@ -233,19 +260,20 @@ function AaveSupplyWithdrawForm() {
             disabled={isBusy || (mode === 'withdraw' && withdrawAll)}
             aria-invalid={showAmountError}
             aria-describedby={showAmountError ? 'aave-amount-error' : undefined}
+            className={FIELD_INPUT}
             onChange={(event) => {
               setAmountInput(event.target.value)
               handleFieldChange()
             }}
           />
           {showAmountError && amountResult && !amountResult.valid && (
-            <p id="aave-amount-error" className="field-error">
+            <p id="aave-amount-error" className={FIELD_ERROR}>
               {amountResult.error}
             </p>
           )}
-          <div className="field-balance">
+          <div className="flex items-center justify-between gap-3 text-text text-[11px]">
             <span>{mode === 'supply' ? 'Wallet balance' : 'Supplied balance'}</span>
-            <span className="field-balance-value">
+            <span className="text-text-h font-mono">
               {balanceForValidation === undefined
                 ? 'Loading…'
                 : `${formatTokenAmount(balanceForValidation, reserve.underlying.decimals)} ${reserve.symbol}`}
@@ -254,8 +282,8 @@ function AaveSupplyWithdrawForm() {
         </div>
 
         {mode === 'withdraw' && (
-          <div className="field field--checkbox">
-            <label htmlFor="aave-withdraw-all">
+          <div className={FIELD}>
+            <label htmlFor="aave-withdraw-all" className={FIELD_CHECKBOX_LABEL}>
               <input
                 id="aave-withdraw-all"
                 type="checkbox"
@@ -272,28 +300,30 @@ function AaveSupplyWithdrawForm() {
         )}
 
         {mode === 'supply' && (
-          <div className="transaction-progress" aria-label="Supply progress">
+          <div className={TRANSACTION_PROGRESS} aria-label="Supply progress">
             <div
-              className={`transaction-progress-step ${
+              className={cx(
+                TRANSACTION_PROGRESS_STEP,
                 supplyHook.status === 'approval_pending' ||
-                (supplyHook.status === 'wallet_confirmation' && supplyHook.approveTxHash === undefined)
-                  ? 'is-active'
+                  (supplyHook.status === 'wallet_confirmation' && supplyHook.approveTxHash === undefined)
+                  ? TRANSACTION_PROGRESS_STEP_ACTIVE
                   : supplyHook.status === 'supply_pending' || supplyHook.status === 'success'
-                    ? 'is-complete'
-                    : ''
-              }`}
+                    ? TRANSACTION_PROGRESS_STEP_COMPLETE
+                    : '',
+              )}
             >
               1. Approve Aave
             </div>
             <div
-              className={`transaction-progress-step ${
+              className={cx(
+                TRANSACTION_PROGRESS_STEP,
                 supplyHook.status === 'supply_pending' ||
-                (supplyHook.status === 'wallet_confirmation' && supplyHook.approveTxHash !== undefined)
-                  ? 'is-active'
+                  (supplyHook.status === 'wallet_confirmation' && supplyHook.approveTxHash !== undefined)
+                  ? TRANSACTION_PROGRESS_STEP_ACTIVE
                   : supplyHook.status === 'success'
-                    ? 'is-complete'
-                    : ''
-              }`}
+                    ? TRANSACTION_PROGRESS_STEP_COMPLETE
+                    : '',
+              )}
             >
               2. Supply asset
             </div>
@@ -301,41 +331,41 @@ function AaveSupplyWithdrawForm() {
         )}
 
         {amountResult?.valid && !withdrawAll && (
-          <div className="transaction-summary">
-            <p className="transaction-summary-title">{mode === 'supply' ? 'Supply summary' : 'Withdrawal summary'}</p>
-            <div className="transaction-summary-row">
+          <div className={TRANSACTION_SUMMARY}>
+            <p className={TRANSACTION_SUMMARY_TITLE}>{mode === 'supply' ? 'Supply summary' : 'Withdrawal summary'}</p>
+            <div className={TRANSACTION_SUMMARY_ROW}>
               <span>{mode === 'supply' ? 'Supply' : 'Withdraw'}</span>
-              <strong>{`${formatTokenAmount(amountResult.amount, reserve.underlying.decimals)} ${reserve.symbol}`}</strong>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>{`${formatTokenAmount(amountResult.amount, reserve.underlying.decimals)} ${reserve.symbol}`}</strong>
             </div>
             {mode === 'supply' && (
-              <div className="transaction-summary-row">
+              <div className={TRANSACTION_SUMMARY_ROW}>
                 <span>Allowance</span>
-                <strong>{allowance !== undefined && allowance >= amountResult.amount ? 'Already approved' : 'Approval required'}</strong>
+                <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>{allowance !== undefined && allowance >= amountResult.amount ? 'Already approved' : 'Approval required'}</strong>
               </div>
             )}
           </div>
         )}
 
-        <button type="submit" className="btn" disabled={isBusy}>
+        <button type="submit" className={BTN} disabled={isBusy}>
           {statusLabel}
         </button>
       </form>
 
       {mode === 'withdraw' && (
-        <p className="hint">
+        <p className={HINT}>
           Withdrawing includes your accrued yield: the aToken balance represents your supplied
           principal plus interest earned so far.
         </p>
       )}
 
       {activeHook.status === 'error' && activeHook.errorMessage && (
-        <p className="panel-message panel-message--error" role="alert">
+        <PanelMessage variant="error" role="alert">
           {activeHook.errorMessage}
-        </p>
+        </PanelMessage>
       )}
 
       {activeHook.status === 'success' && (
-        <p className="panel-message panel-message--success" role="status">
+        <PanelMessage variant="success" role="status">
           {mode === 'supply' ? 'Supply confirmed.' : 'Withdrawal confirmed.'}{' '}
           {mode === 'supply' && supplyHook.supplyTxHash && (
             <a
@@ -357,9 +387,9 @@ function AaveSupplyWithdrawForm() {
               View on Etherscan
             </a>
           )}
-        </p>
+        </PanelMessage>
       )}
-    </section>
+    </Panel>
   )
 }
 

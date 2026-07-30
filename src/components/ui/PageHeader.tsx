@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import './PageHeader.css'
 
 interface PageHeaderProps {
   title: string
@@ -8,9 +7,9 @@ interface PageHeaderProps {
 
 function PageHeader({ title, description }: PageHeaderProps) {
   return (
-    <div className="page-header">
-      <h1 className="page-header-title">{title}</h1>
-      {description && <p className="page-header-description">{description}</p>}
+    <div className="mt-6">
+      <h1 className="text-xl tracking-[0.02em]">{title}</h1>
+      {description && <p className="mt-2 text-[13px] text-text max-w-[680px]">{description}</p>}
     </div>
   )
 }

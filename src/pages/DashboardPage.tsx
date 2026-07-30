@@ -4,6 +4,8 @@ import DashboardOverview from '../components/dashboard/DashboardOverview'
 import ConnectWalletButton from '../components/wallet/ConnectWalletButton'
 import EmptyState from '../components/ui/EmptyState'
 import PageHeader from '../components/ui/PageHeader'
+import { Panel, PanelMessage } from '../components/ui/Panel'
+import { BTN_GHOST } from '../components/ui/classNames'
 import { stablecoinChainId } from '../config/tokens'
 import { useDashboardData } from '../hooks/useDashboardData'
 
@@ -33,23 +35,23 @@ function DashboardPage() {
           action={<ConnectWalletButton />}
         />
       ) : isWrongNetwork ? (
-        <section className="panel">
-          <p className="panel-message panel-message--warning">
+        <Panel>
+          <PanelMessage variant="warning">
             The dashboard is only available on Sepolia (chain {stablecoinChainId}). Switch networks to
             continue.
-          </p>
-        </section>
+          </PanelMessage>
+        </Panel>
       ) : (
         <>
           {isBalancesError && (
-            <section className="panel">
-              <p className="panel-message panel-message--error">
+            <Panel>
+              <PanelMessage variant="error">
                 Could not load some wallet or Aave balances.{' '}
-                <button type="button" className="btn--ghost" onClick={refetchBalances}>
+                <button type="button" className={BTN_GHOST} onClick={refetchBalances}>
                   Retry
                 </button>
-              </p>
-            </section>
+              </PanelMessage>
+            </Panel>
           )}
 
           <DashboardOverview

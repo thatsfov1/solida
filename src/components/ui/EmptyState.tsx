@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import './Panel.css'
-import './EmptyState.css'
+import { Panel, PanelTitle, PanelMessage } from './Panel'
 
 interface EmptyStateProps {
   title: string
@@ -10,11 +9,11 @@ interface EmptyStateProps {
 
 function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <section className="panel">
-      <h2 className="panel-title">{title}</h2>
-      {description && <p className="panel-message">{description}</p>}
-      {action && <div className="empty-state-action">{action}</div>}
-    </section>
+    <Panel>
+      <PanelTitle>{title}</PanelTitle>
+      {description && <PanelMessage>{description}</PanelMessage>}
+      {action && <div className="mt-4">{action}</div>}
+    </Panel>
   )
 }
 
