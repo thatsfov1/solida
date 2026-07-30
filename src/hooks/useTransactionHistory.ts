@@ -1,10 +1,23 @@
 import { useMemo, useState } from 'react'
+import type { HistoryTransaction } from '../types/transaction'
 import { sortAndDedupe } from '../utils/combineTransactions'
 import { filterTransactions, type HistoryFilter } from '../utils/transactionFilter'
-import { useAaveHistory } from './useAaveHistory'
-import { useTransferHistory } from './useTransferHistory'
+import { useAaveHistory, type UseAaveHistoryResult } from './useAaveHistory'
+import { useTransferHistory, type UseTransferHistoryResult } from './useTransferHistory'
 
-export function useTransactionHistory() {
+export interface UseTransactionHistoryResult {
+  filter: HistoryFilter
+  setFilter: (filter: HistoryFilter) => void
+  // Filtered by `filter`.
+  transactions: HistoryTransaction[]
+  // Deduped merge of both sources, before category filtering - lets the UI
+  // derive accurate per-filter counts without re-fetching or re-merging.
+  combined: HistoryTransaction[]
+  transfer: UseTransferHistoryResult
+  aave: UseAaveHistoryResult
+}
+
+export function useTransactionHistory(): UseTransactionHistoryResult {
   const [filter, setFilter] = useState<HistoryFilter>('all')
   const transfer = useTransferHistory()
   const aave = useAaveHistory()
@@ -18,5 +31,5 @@ export function useTransactionHistory() {
 
   const transactions = useMemo(() => filterTransactions(combined, filter), [combined, filter])
 
-  return { filter, setFilter, transactions, transfer, aave }
+  return { filter, setFilter, transactions, combined, transfer, aave }
 }
