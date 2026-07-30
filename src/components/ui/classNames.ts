@@ -57,11 +57,6 @@ export const TRANSACTION_SUMMARY_ROW = 'flex justify-between gap-4 mt-1.5 text-t
 export const TRANSACTION_SUMMARY_ROW_STRONG =
   'text-text-h font-mono font-medium [overflow-wrap:anywhere] text-right'
 
-export const TRANSACTION_PROGRESS = 'grid grid-cols-2 gap-2 mb-4'
-export const TRANSACTION_PROGRESS_STEP = 'min-h-[42px] py-2 px-2.5 border border-border rounded-lg text-text text-[11px]'
-export const TRANSACTION_PROGRESS_STEP_ACTIVE = 'border-accent-border text-accent bg-accent-bg'
-export const TRANSACTION_PROGRESS_STEP_COMPLETE = 'text-text-h'
-
 export const TABLE = 'w-full border-collapse text-[13px]'
 export const TABLE_TH = 'text-left font-medium text-text py-1.5 border-b border-border'
 export const TABLE_TD = 'py-3 border-b border-border'

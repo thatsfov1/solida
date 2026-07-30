@@ -1,19 +1,10 @@
-import { useState, type FormEvent } from 'react'
-import { maxUint256 } from 'viem'
-import { useConnection } from 'wagmi'
 import { aaveSepoliaReserves } from '../../config/aave'
-import { getExplorerTxUrl, stablecoinChainId } from '../../config/tokens'
-import { useAaveReserveData } from '../../hooks/useAaveReserveData'
-import { useAaveSupply } from '../../hooks/useAaveSupply'
-import { useAaveWithdraw } from '../../hooks/useAaveWithdraw'
-import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
+import { getExplorerTxUrl } from '../../config/tokens'
+import type { UseAaveFormStateResult } from '../../hooks/useAaveFormState'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
-import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
-import { validateAmount } from '../../utils/transferValidation'
-import ConnectWalletButton from '../wallet/ConnectWalletButton'
-import EmptyState from '../ui/EmptyState'
-import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
+import { Panel, PanelMessage } from '../ui/Panel'
 import {
+  AMOUNT_INPUT,
   BTN,
   BTN_GHOST,
   BTN_ROW,
@@ -24,10 +15,6 @@ import {
   FIELD_LABEL,
   FIELD_LABEL_ROW,
   HINT,
-  TRANSACTION_PROGRESS,
-  TRANSACTION_PROGRESS_STEP,
-  TRANSACTION_PROGRESS_STEP_ACTIVE,
-  TRANSACTION_PROGRESS_STEP_COMPLETE,
   TRANSACTION_SUMMARY,
   TRANSACTION_SUMMARY_ROW,
   TRANSACTION_SUMMARY_ROW_STRONG,
@@ -36,63 +23,41 @@ import {
   cx,
 } from '../ui/classNames'
 
-type Mode = 'supply' | 'withdraw'
+const MODE_EXPLANATION = {
+  supply: 'Supply moves the selected stablecoin from your wallet to Aave.',
+  withdraw: 'Withdraw returns the underlying stablecoin from Aave to your wallet.',
+} as const
 
-function AaveSupplyWithdrawForm() {
-  const { address, isConnected, chainId } = useConnection()
-  const { balances: walletBalances, refetch: refetchWallet } = useStablecoinBalances()
-  const { reserves, refetch: refetchAave } = useAaveReserveData()
+// Assumes the caller (StakingPage) already confirmed the wallet is connected
+// on Sepolia. Purely presentational: all state and business logic live in
+// useAaveFormState, shared with the transaction-flow companion.
+function AaveSupplyWithdrawForm(props: UseAaveFormStateResult) {
+  const {
+    hasReserves,
+    mode,
+    setMode,
+    reserve,
+    setSymbol,
+    walletBalance,
+    aTokenBalance,
+    balanceForValidation,
+    amountInput,
+    setAmountInput,
+    handleMax,
+    withdrawAll,
+    setWithdrawAll,
+    amountResult,
+    showAmountError,
+    needsApproval,
+    isBusy,
+    handleSubmit,
+    supplyHook,
+    withdrawHook,
+  } = props
 
-  const [mode, setMode] = useState<Mode>('supply')
-  const [symbol, setSymbol] = useState(aaveSepoliaReserves[0]?.symbol ?? '')
-  const [amountInput, setAmountInput] = useState('')
-  const [withdrawAll, setWithdrawAll] = useState(false)
-  const [submitAttempted, setSubmitAttempted] = useState(false)
-
-  const supplyHook = useAaveSupply({
-    onConfirmed: () => {
-      refetchWallet()
-      refetchAave()
-      setAmountInput('')
-      setSubmitAttempted(false)
-    },
-  })
-  const withdrawHook = useAaveWithdraw({
-    onConfirmed: () => {
-      refetchWallet()
-      refetchAave()
-      setAmountInput('')
-      setWithdrawAll(false)
-      setSubmitAttempted(false)
-    },
-  })
-
-  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, stablecoinChainId)
-
-  if (!isConnected) {
+  if (!hasReserves || !reserve) {
     return (
-      <EmptyState
-        title="Connect to use Aave"
-        description="Connect a Sepolia wallet to supply stablecoins or withdraw your Aave position."
-        action={<ConnectWalletButton />}
-      />
-    )
-  }
-
-  if (isWrongNetwork) {
-    return (
-      <Panel>
-        <PanelMessage variant="warning">
-          Aave staking is only available on Sepolia (chain {stablecoinChainId}). Switch networks to
-          continue.
-        </PanelMessage>
-      </Panel>
-    )
-  }
-
-  if (aaveSepoliaReserves.length === 0) {
-    return (
-      <Panel>
+      <Panel wide>
         <PanelMessage variant="warning">
           No supported Aave reserves are configured for this app&apos;s tokens on Sepolia.
         </PanelMessage>
@@ -100,74 +65,7 @@ function AaveSupplyWithdrawForm() {
     )
   }
 
-  const reserve = aaveSepoliaReserves.find((candidate) => candidate.symbol === symbol) ?? aaveSepoliaReserves[0]
-  const walletEntry = walletBalances.find((entry) => entry.token.address === reserve.underlying.address)
-  const reserveEntry = reserves.find((entry) => entry.reserve.symbol === reserve.symbol)
-
-  const walletBalance = walletEntry?.balance
-  const aTokenBalance = reserveEntry?.aTokenBalance
-  const allowance = reserveEntry?.allowance
-
   const activeHook = mode === 'supply' ? supplyHook : withdrawHook
-  const isBusy =
-    activeHook.status === 'wallet_confirmation' ||
-    activeHook.status === 'approval_pending' ||
-    activeHook.status === 'supply_pending' ||
-    activeHook.status === 'withdraw_pending'
-
-  const balanceForValidation = mode === 'supply' ? walletBalance : aTokenBalance
-  const amountResult = withdrawAll
-    ? undefined
-    : validateAmount(amountInput, reserve.underlying.decimals, balanceForValidation, reserve.symbol)
-
-  const showAmountError =
-    !withdrawAll && (submitAttempted || amountInput.trim() !== '') && amountResult !== undefined && !amountResult.valid
-
-  function handleFieldChange() {
-    // A fresh edit after a finished attempt starts a clean slate rather than
-    // leaving a stale error or success message next to newly-typed input.
-    if (activeHook.status === 'error' || activeHook.status === 'success') {
-      activeHook.reset()
-    }
-  }
-
-  function handleModeChange(nextMode: Mode) {
-    if (isBusy) return
-    setMode(nextMode)
-    setAmountInput('')
-    setWithdrawAll(false)
-    setSubmitAttempted(false)
-    supplyHook.reset()
-    withdrawHook.reset()
-  }
-
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    setSubmitAttempted(true)
-
-    if (!address || isBusy) return
-
-    if (mode === 'supply') {
-      if (!amountResult || !amountResult.valid) return
-      supplyHook.supply({
-        token: reserve.underlying,
-        amount: amountResult.amount,
-        onBehalfOf: address,
-        allowance,
-      })
-      return
-    }
-
-    if (withdrawAll) {
-      if (aTokenBalance === undefined || aTokenBalance <= 0n) return
-      withdrawHook.withdraw({ token: reserve.underlying, amount: maxUint256, to: address })
-      return
-    }
-
-    if (!amountResult || !amountResult.valid) return
-    withdrawHook.withdraw({ token: reserve.underlying, amount: amountResult.amount, to: address })
-  }
-
   const statusLabel =
     activeHook.status === 'wallet_confirmation'
       ? 'Confirm in wallet…'
@@ -182,16 +80,14 @@ function AaveSupplyWithdrawForm() {
               : 'Withdraw'
 
   return (
-    <Panel>
-      <PanelTitle>Supply / Withdraw</PanelTitle>
-
-      <div className={BTN_ROW} role="group" aria-label="Action">
+    <Panel wide>
+      <div className={BTN_ROW} role="group" aria-label="Supply or withdraw">
         <button
           type="button"
           className={btnToggleClass(mode === 'supply')}
           aria-pressed={mode === 'supply'}
           disabled={isBusy}
-          onClick={() => handleModeChange('supply')}
+          onClick={() => setMode('supply')}
         >
           Supply
         </button>
@@ -200,11 +96,12 @@ function AaveSupplyWithdrawForm() {
           className={btnToggleClass(mode === 'withdraw')}
           aria-pressed={mode === 'withdraw'}
           disabled={isBusy}
-          onClick={() => handleModeChange('withdraw')}
+          onClick={() => setMode('withdraw')}
         >
           Withdraw
         </button>
       </div>
+      <p className={HINT}>{MODE_EXPLANATION[mode]}</p>
 
       <form onSubmit={handleSubmit} noValidate>
         <div className={FIELD}>
@@ -216,12 +113,7 @@ function AaveSupplyWithdrawForm() {
             value={reserve.symbol}
             disabled={isBusy}
             className={FIELD_INPUT}
-            onChange={(event) => {
-              setSymbol(event.target.value)
-              setAmountInput('')
-              setWithdrawAll(false)
-              handleFieldChange()
-            }}
+            onChange={(event) => setSymbol(event.target.value)}
           >
             {aaveSepoliaReserves.map((option) => (
               <option key={option.symbol} value={option.symbol}>
@@ -229,6 +121,20 @@ function AaveSupplyWithdrawForm() {
               </option>
             ))}
           </select>
+          <div className="mt-2 flex items-center justify-between gap-3 text-text text-[11px]">
+            <span>
+              Wallet{' '}
+              <strong className="text-text-h font-mono font-medium">
+                {walletBalance === undefined ? '…' : formatTokenAmount(walletBalance, reserve.underlying.decimals)}
+              </strong>
+            </span>
+            <span>
+              Supplied{' '}
+              <strong className="text-text-h font-mono font-medium">
+                {aTokenBalance === undefined ? '…' : formatTokenAmount(aTokenBalance, reserve.underlying.decimals)}
+              </strong>
+            </span>
+          </div>
         </div>
 
         <div className={FIELD}>
@@ -241,37 +147,36 @@ function AaveSupplyWithdrawForm() {
                 type="button"
                 className={cx(BTN_GHOST, 'min-h-[28px]')}
                 disabled={isBusy || walletBalance === 0n}
-                onClick={() => {
-                  setAmountInput(formatTokenAmount(walletBalance, reserve.underlying.decimals))
-                  handleFieldChange()
-                }}
+                onClick={handleMax}
               >
                 Max
               </button>
             )}
           </div>
-          <input
-            id="aave-amount"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0.0"
-            value={amountInput}
-            disabled={isBusy || (mode === 'withdraw' && withdrawAll)}
-            aria-invalid={showAmountError}
-            aria-describedby={showAmountError ? 'aave-amount-error' : undefined}
-            className={FIELD_INPUT}
-            onChange={(event) => {
-              setAmountInput(event.target.value)
-              handleFieldChange()
-            }}
-          />
+          <div className="flex items-stretch gap-2">
+            <input
+              id="aave-amount"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="0.0"
+              value={amountInput}
+              disabled={isBusy || (mode === 'withdraw' && withdrawAll)}
+              aria-invalid={showAmountError}
+              aria-describedby={showAmountError ? 'aave-amount-error' : undefined}
+              className={AMOUNT_INPUT}
+              onChange={(event) => setAmountInput(event.target.value)}
+            />
+            <span className="shrink-0 flex items-center px-3 rounded-lg border border-border bg-bg text-text-h font-medium">
+              {reserve.symbol}
+            </span>
+          </div>
           {showAmountError && amountResult && !amountResult.valid && (
             <p id="aave-amount-error" className={FIELD_ERROR}>
               {amountResult.error}
             </p>
           )}
-          <div className="flex items-center justify-between gap-3 text-text text-[11px]">
+          <div className="mt-2 flex items-center justify-between gap-3 text-text text-[11px]">
             <span>{mode === 'supply' ? 'Wallet balance' : 'Supplied balance'}</span>
             <span className="text-text-h font-mono">
               {balanceForValidation === undefined
@@ -289,64 +194,59 @@ function AaveSupplyWithdrawForm() {
                 type="checkbox"
                 checked={withdrawAll}
                 disabled={isBusy || aTokenBalance === undefined || aTokenBalance <= 0n}
-                onChange={(event) => {
-                  setWithdrawAll(event.target.checked)
-                  handleFieldChange()
-                }}
+                onChange={(event) => setWithdrawAll(event.target.checked)}
               />
               Withdraw all (principal + accrued interest)
             </label>
           </div>
         )}
 
-        {mode === 'supply' && (
-          <div className={TRANSACTION_PROGRESS} aria-label="Supply progress">
-            <div
-              className={cx(
-                TRANSACTION_PROGRESS_STEP,
-                supplyHook.status === 'approval_pending' ||
-                  (supplyHook.status === 'wallet_confirmation' && supplyHook.approveTxHash === undefined)
-                  ? TRANSACTION_PROGRESS_STEP_ACTIVE
-                  : supplyHook.status === 'supply_pending' || supplyHook.status === 'success'
-                    ? TRANSACTION_PROGRESS_STEP_COMPLETE
-                    : '',
-              )}
-            >
-              1. Approve Aave
-            </div>
-            <div
-              className={cx(
-                TRANSACTION_PROGRESS_STEP,
-                supplyHook.status === 'supply_pending' ||
-                  (supplyHook.status === 'wallet_confirmation' && supplyHook.approveTxHash !== undefined)
-                  ? TRANSACTION_PROGRESS_STEP_ACTIVE
-                  : supplyHook.status === 'success'
-                    ? TRANSACTION_PROGRESS_STEP_COMPLETE
-                    : '',
-              )}
-            >
-              2. Supply asset
-            </div>
-          </div>
-        )}
-
-        {amountResult?.valid && !withdrawAll && (
+        {mode === 'supply' && amountResult?.valid && (
           <div className={TRANSACTION_SUMMARY}>
-            <p className={TRANSACTION_SUMMARY_TITLE}>{mode === 'supply' ? 'Supply summary' : 'Withdrawal summary'}</p>
+            <p className={TRANSACTION_SUMMARY_TITLE}>Review supply</p>
             <div className={TRANSACTION_SUMMARY_ROW}>
-              <span>{mode === 'supply' ? 'Supply' : 'Withdraw'}</span>
+              <span>You supply</span>
               <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>{`${formatTokenAmount(amountResult.amount, reserve.underlying.decimals)} ${reserve.symbol}`}</strong>
             </div>
-            {mode === 'supply' && (
-              <div className={TRANSACTION_SUMMARY_ROW}>
-                <span>Allowance</span>
-                <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>{allowance !== undefined && allowance >= amountResult.amount ? 'Already approved' : 'Approval required'}</strong>
-              </div>
-            )}
+            <div className={TRANSACTION_SUMMARY_ROW}>
+              <span>From</span>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>Wallet balance</strong>
+            </div>
+            <div className={TRANSACTION_SUMMARY_ROW}>
+              <span>To</span>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>Aave v3 Sepolia Pool</strong>
+            </div>
+            <div className={TRANSACTION_SUMMARY_ROW}>
+              <span>Approval</span>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>{needsApproval ? 'Required' : 'Already approved'}</strong>
+            </div>
           </div>
         )}
 
-        <button type="submit" className={BTN} disabled={isBusy}>
+        {mode === 'withdraw' &&
+          (withdrawAll ? aTokenBalance !== undefined && aTokenBalance > 0n : amountResult?.valid) && (
+          <div className={TRANSACTION_SUMMARY}>
+            <p className={TRANSACTION_SUMMARY_TITLE}>Review withdrawal</p>
+            <div className={TRANSACTION_SUMMARY_ROW}>
+              <span>You withdraw</span>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>
+                {withdrawAll
+                  ? `All supplied ${reserve.symbol}`
+                  : `${formatTokenAmount(amountResult && amountResult.valid ? amountResult.amount : 0n, reserve.underlying.decimals)} ${reserve.symbol}`}
+              </strong>
+            </div>
+            <div className={TRANSACTION_SUMMARY_ROW}>
+              <span>From</span>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>Aave supplied balance</strong>
+            </div>
+            <div className={TRANSACTION_SUMMARY_ROW}>
+              <span>To</span>
+              <strong className={TRANSACTION_SUMMARY_ROW_STRONG}>Connected wallet</strong>
+            </div>
+          </div>
+        )}
+
+        <button type="submit" className={cx(BTN, 'w-full text-center mt-2')} disabled={isBusy}>
           {statusLabel}
         </button>
       </form>
