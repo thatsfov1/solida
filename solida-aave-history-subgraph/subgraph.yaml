@@ -1,0 +1,41 @@
+specVersion: 1.3.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: Pool
+    network: sepolia
+    source:
+      # Aave v3 Pool proxy on Sepolia. Supply/Withdraw are emitted here (not
+      # the implementation address) because the proxy delegatecalls into the
+      # implementation, which logs events under address(this) == the proxy.
+      address: "0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951"
+      abi: Pool
+      startBlock: 3433156
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      entities:
+        - AaveOperation
+      abis:
+        # Minimal hand-written ABI containing only the Supply/Withdraw event
+        # signatures this subgraph indexes - not the full Aave Pool ABI, and
+        # not the proxy ABI graph init originally pulled from Etherscan (which
+        # only exposes the proxy's own `Upgraded` event).
+        - name: Pool
+          file: ./abis/Pool.json
+      eventHandlers:
+        # Only the two events Solida's history/dashboard views need: a
+        # supply timeline, a withdraw timeline, and the raw amounts to derive
+        # net principal and estimated yield in the frontend. No other Aave
+        # Pool events (Borrow, Repay, LiquidationCall, ReserveDataUpdated,
+        # FlashLoan, etc.) are relevant to this thesis dApp, so they are not
+        # indexed.
+        - event: Supply(indexed address,address,indexed address,uint16,uint256)
+          handler: handleSupply
+        - event: Withdraw(indexed address,indexed address,indexed address,uint256)
+          handler: handleWithdraw
+      file: ./src/pool.ts

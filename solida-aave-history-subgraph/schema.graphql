@@ -1,0 +1,15 @@
+# A single supply or withdraw event against the Aave v3 Pool, scoped to
+# exactly what Solida's frontend needs: a per-user history it can use to
+# build a timeline and estimate net principal / yield. Immutable because
+# on-chain events can never be revised after being indexed.
+type AaveOperation @entity(immutable: true) {
+  id: ID! # `${txHash}-${logIndex}`, deterministic and unique per log
+  operation: String! # "supply" | "withdraw"
+  user: Bytes! # onBehalfOf for Supply, user for Withdraw - the position holder
+  asset: Bytes! # the reserve/underlying asset address
+  amount: BigInt! # raw on-chain amount, in the asset's native decimals
+  timestamp: BigInt!
+  txHash: Bytes!
+  blockNumber: BigInt!
+  logIndex: BigInt!
+}
