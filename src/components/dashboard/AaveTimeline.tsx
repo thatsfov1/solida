@@ -1,11 +1,15 @@
 import { useMemo } from 'react'
-import { aaveHistoryLimit } from '../../config/history'
+import { Link } from 'react-router-dom'
 import type { HistoryTransaction } from '../../types/transaction'
 import { sortAndDedupe } from '../../utils/combineTransactions'
 import { formatRelativeTime } from '../../utils/formatRelativeTime'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
-import { BTN_GHOST, NOTE, cx } from '../ui/classNames'
+import { BTN_GHOST, BTN_OUTLINE, cx } from '../ui/classNames'
+
+// A deliberately small excerpt, not the full timeline - the History page is
+// the place for that. Keeps the dashboard's secondary column compact.
+const RECENT_ACTIVITY_LIMIT = 5
 
 interface AaveTimelineProps {
   events: HistoryTransaction[]
@@ -26,16 +30,16 @@ function AaveTimeline({
   possiblyTruncated,
   refetch,
 }: AaveTimelineProps) {
-  const sortedEvents = useMemo(() => sortAndDedupe(events), [events])
+  const recentEvents = useMemo(() => sortAndDedupe(events).slice(0, RECENT_ACTIVITY_LIMIT), [events])
 
   return (
     <Panel wide>
-      <PanelTitle>Supply / Withdraw Timeline</PanelTitle>
+      <PanelTitle>Recent Aave Activity</PanelTitle>
 
       {isUnavailable ? (
         <PanelMessage variant="warning">
-          Aave supply/withdraw history is unavailable: no Sepolia subgraph is configured. Wallet and
-          aToken balances above are unaffected.
+          No Sepolia subgraph is configured for Aave history. Wallet and aToken balances above are
+          unaffected.
         </PanelMessage>
       ) : (
         isError && (
@@ -50,13 +54,13 @@ function AaveTimeline({
 
       {!isUnavailable && !isError && (
         <>
-          {isLoading && sortedEvents.length === 0 ? (
+          {isLoading && recentEvents.length === 0 ? (
             <PanelMessage>Loading Aave history…</PanelMessage>
-          ) : sortedEvents.length === 0 ? (
+          ) : recentEvents.length === 0 ? (
             <PanelMessage>No supply or withdraw activity yet.</PanelMessage>
           ) : (
             <ul className="list-none m-0 p-0 flex flex-col gap-2.5">
-              {sortedEvents.map((event) => (
+              {recentEvents.map((event) => (
                 <li
                   key={event.id}
                   className="flex items-baseline justify-between gap-3 pb-2.5 border-b border-border text-[13px] last:border-b-0 last:pb-0"
@@ -85,13 +89,16 @@ function AaveTimeline({
           )}
 
           {possiblyTruncated && (
-            <p className={NOTE}>
-              Showing only the most recent {aaveHistoryLimit} supply and withdraw events (combined
-              across all reserves). Older activity may not be included.
+            <p className="mt-3 text-[11px] text-text">
+              Source history may be truncated - some older activity could be missing.
             </p>
           )}
         </>
       )}
+
+      <Link to="/history" className={cx(BTN_OUTLINE, 'mt-4 w-full text-center')}>
+        View full history
+      </Link>
     </Panel>
   )
 }
