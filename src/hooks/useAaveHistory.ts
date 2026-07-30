@@ -37,11 +37,14 @@ export function useAaveHistory(): UseAaveHistoryResult {
   )
 
   const transactions = useMemo(() => {
-    if (!data?.user) return []
-    return [
-      ...data.user.supplyHistory.map((event) => normalizeAaveEvent(event, 'supply')),
-      ...data.user.redeemUnderlyingHistory.map((event) => normalizeAaveEvent(event, 'withdraw')),
-    ]
+    if (!data) return []
+    const supply = data.supplyHistory
+      .map((event) => normalizeAaveEvent(event, 'supply'))
+      .filter((tx): tx is HistoryTransaction => tx !== undefined)
+    const withdraw = data.withdrawHistory
+      .map((event) => normalizeAaveEvent(event, 'withdraw'))
+      .filter((tx): tx is HistoryTransaction => tx !== undefined)
+    return [...supply, ...withdraw]
   }, [data])
 
   return {
