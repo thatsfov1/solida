@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Address, Hash } from 'viem'
-import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
+import { useWaitForTransactionReceipt, useWriteContract, usePublicClient } from 'wagmi'
 import { aavePoolAddress } from '../config/aave'
 import { aavePoolWithdrawAbi } from '../config/aaveAbi'
 import { stablecoinChainId, type StablecoinConfig } from '../config/tokens'
@@ -31,12 +31,25 @@ export interface UseAaveWithdrawResult {
   reset: () => void
 }
 
+// Same margin/reasoning as useAaveSupply.ts: estimating gas ourselves and
+// passing it explicitly prevents the connected wallet from substituting an
+// oversized fallback gas limit when its own estimation fails, which some
+// wallets do instead of surfacing the revert reason.
+const GAS_ESTIMATE_BUFFER_PERCENT = 120n
+
 export function useAaveWithdraw(options: UseAaveWithdrawOptions = {}): UseAaveWithdrawResult {
   const { onConfirmed } = options
   const onConfirmedRef = useRef(onConfirmed)
   useEffect(() => {
     onConfirmedRef.current = onConfirmed
   })
+
+  const publicClient = usePublicClient({ chainId: stablecoinChainId })
+
+  // Set when gas estimation itself fails (the call would revert) - kept
+  // separate from the write/receipt hook's own error state since it can
+  // happen before the write is ever submitted.
+  const [simulateError, setSimulateError] = useState<unknown>(undefined)
 
   const {
     writeContract,
@@ -59,24 +72,40 @@ export function useAaveWithdraw(options: UseAaveWithdrawOptions = {}): UseAaveWi
   }, [txHash, receiptStatus])
 
   const status: AaveWithdrawStatus = useMemo(() => {
+    if (simulateError !== undefined) return 'error'
     const phase = deriveTransactionPhase(writeStatus, receiptStatus)
     return phase === 'confirming' ? 'withdraw_pending' : phase
-  }, [writeStatus, receiptStatus])
+  }, [simulateError, writeStatus, receiptStatus])
 
   const errorMessage = useMemo(() => {
+    if (simulateError !== undefined) return describeContractError(simulateError)
     if (writeStatus === 'error') return describeContractError(writeError)
     if (receiptStatus === 'error') return describeContractError(receiptError)
     return undefined
-  }, [writeStatus, writeError, receiptStatus, receiptError])
+  }, [simulateError, writeStatus, writeError, receiptStatus, receiptError])
 
-  function withdraw({ token, amount, to }: AaveWithdrawParams) {
-    writeContract({
+  async function withdraw({ token, amount, to }: AaveWithdrawParams) {
+    setSimulateError(undefined)
+
+    const withdrawArgs = {
       address: aavePoolAddress,
       abi: aavePoolWithdrawAbi,
-      functionName: 'withdraw',
-      args: [token.address, amount, to],
+      functionName: 'withdraw' as const,
+      args: [token.address, amount, to] as const,
       chainId: stablecoinChainId,
-    })
+    }
+
+    if (!publicClient) {
+      writeContract(withdrawArgs)
+      return
+    }
+
+    try {
+      const estimate = await publicClient.estimateContractGas({ ...withdrawArgs, account: to })
+      writeContract({ ...withdrawArgs, gas: (estimate * GAS_ESTIMATE_BUFFER_PERCENT) / 100n })
+    } catch (error) {
+      setSimulateError(error)
+    }
   }
 
   return { status, errorMessage, txHash, withdraw, reset: resetWrite }

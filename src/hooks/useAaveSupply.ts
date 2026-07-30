@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Address, Hash } from 'viem'
-import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
+import { useWaitForTransactionReceipt, useWriteContract, usePublicClient } from 'wagmi'
 import { aavePoolAddress } from '../config/aave'
 import { aavePoolSupplyAbi } from '../config/aaveAbi'
 import { erc20ApproveAbi } from '../config/erc20Abi'
@@ -38,6 +38,17 @@ export interface UseAaveSupplyResult {
   reset: () => void
 }
 
+// A margin on top of our own RPC's gas estimate before submitting. We pass
+// this explicitly as `gas` on every write below instead of leaving it
+// unset: some wallets, when their own gas estimation fails (e.g. because the
+// call would revert), silently substitute a huge fallback gas limit rather
+// than surfacing the revert - which providers like Infura then reject
+// outright ("gas limit too high") instead of the real revert reason ever
+// reaching the user. Estimating via our own public client sidesteps that
+// entirely, and a failed estimate here surfaces the actual revert reason via
+// `simulateError` below instead.
+const GAS_ESTIMATE_BUFFER_PERCENT = 120n
+
 // Supplying to Aave is a one- or two-transaction flow: an optional ERC-20
 // `approve` (skipped when the current allowance already covers the amount),
 // followed by the Aave Pool `supply` call. `phase` tracks which leg is
@@ -49,7 +60,13 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
     onConfirmedRef.current = onConfirmed
   })
 
+  const publicClient = usePublicClient({ chainId: stablecoinChainId })
+
   const [phase, setPhase] = useState<'idle' | 'approve' | 'supply'>('idle')
+  // Set when gas estimation itself fails (the call would revert) - kept
+  // separate from the write/receipt hooks' own error states since it can
+  // happen before either write is ever submitted.
+  const [simulateError, setSimulateError] = useState<unknown>(undefined)
   const pendingSupplyRef = useRef<{
     token: StablecoinConfig
     amount: bigint
@@ -84,21 +101,65 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
     query: { enabled: supplyTxHash !== undefined },
   })
 
+  const submitApprove = useCallback(
+    async (token: StablecoinConfig, amount: bigint, account: Address) => {
+      const approveArgs = {
+        address: token.address,
+        abi: erc20ApproveAbi,
+        functionName: 'approve' as const,
+        args: [aavePoolAddress, amount] as const,
+        chainId: stablecoinChainId,
+      }
+
+      if (!publicClient) {
+        writeApprove(approveArgs)
+        return
+      }
+
+      try {
+        const estimate = await publicClient.estimateContractGas({ ...approveArgs, account })
+        writeApprove({ ...approveArgs, gas: (estimate * GAS_ESTIMATE_BUFFER_PERCENT) / 100n })
+      } catch (error) {
+        setSimulateError(error)
+      }
+    },
+    [publicClient, writeApprove],
+  )
+
+  const submitSupply = useCallback(
+    async (token: StablecoinConfig, amount: bigint, onBehalfOf: Address) => {
+      const supplyArgs = {
+        address: aavePoolAddress,
+        abi: aavePoolSupplyAbi,
+        functionName: 'supply' as const,
+        args: [token.address, amount, onBehalfOf, 0] as const,
+        chainId: stablecoinChainId,
+      }
+
+      if (!publicClient) {
+        writeSupply(supplyArgs)
+        return
+      }
+
+      try {
+        const estimate = await publicClient.estimateContractGas({ ...supplyArgs, account: onBehalfOf })
+        writeSupply({ ...supplyArgs, gas: (estimate * GAS_ESTIMATE_BUFFER_PERCENT) / 100n })
+      } catch (error) {
+        setSimulateError(error)
+      }
+    },
+    [publicClient, writeSupply],
+  )
+
   // Once the approval transaction confirms, fire the queued supply call.
   useEffect(() => {
     if (phase === 'approve' && approveReceiptStatus === 'success' && pendingSupplyRef.current) {
       const { token, amount, onBehalfOf } = pendingSupplyRef.current
       pendingSupplyRef.current = null
       setPhase('supply')
-      writeSupply({
-        address: aavePoolAddress,
-        abi: aavePoolSupplyAbi,
-        functionName: 'supply',
-        args: [token.address, amount, onBehalfOf, 0],
-        chainId: stablecoinChainId,
-      })
+      void submitSupply(token, amount, onBehalfOf)
     }
-  }, [phase, approveReceiptStatus, writeSupply])
+  }, [phase, approveReceiptStatus, submitSupply])
 
   useEffect(() => {
     if (supplyTxHash !== undefined && supplyReceiptStatus === 'success') {
@@ -107,6 +168,7 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
   }, [supplyTxHash, supplyReceiptStatus])
 
   const status: AaveSupplyStatus = useMemo(() => {
+    if (simulateError !== undefined) return 'error'
     if (phase === 'idle') return 'idle'
 
     if (phase === 'approve') {
@@ -125,9 +187,10 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
     if (supplyReceiptStatus === 'error') return 'error'
     if (supplyReceiptStatus === 'success') return 'success'
     return 'supply_pending'
-  }, [phase, approveWriteStatus, approveReceiptStatus, supplyWriteStatus, supplyReceiptStatus])
+  }, [simulateError, phase, approveWriteStatus, approveReceiptStatus, supplyWriteStatus, supplyReceiptStatus])
 
   const errorMessage = useMemo(() => {
+    if (simulateError !== undefined) return describeContractError(simulateError)
     if (phase === 'approve') {
       if (approveWriteStatus === 'error') return describeContractError(approveWriteError)
       if (approveReceiptStatus === 'error') return describeContractError(approveReceiptError)
@@ -138,6 +201,7 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
     }
     return undefined
   }, [
+    simulateError,
     phase,
     approveWriteStatus,
     approveWriteError,
@@ -152,31 +216,21 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
   function supply({ token, amount, onBehalfOf, allowance }: AaveSupplyParams) {
     // Ignore duplicate submissions while a flow is already active.
     if (phase !== 'idle') return
+    setSimulateError(undefined)
 
     if (needsApproval(allowance, amount)) {
       pendingSupplyRef.current = { token, amount, onBehalfOf }
       setPhase('approve')
-      writeApprove({
-        address: token.address,
-        abi: erc20ApproveAbi,
-        functionName: 'approve',
-        args: [aavePoolAddress, amount],
-        chainId: stablecoinChainId,
-      })
+      void submitApprove(token, amount, onBehalfOf)
     } else {
       setPhase('supply')
-      writeSupply({
-        address: aavePoolAddress,
-        abi: aavePoolSupplyAbi,
-        functionName: 'supply',
-        args: [token.address, amount, onBehalfOf, 0],
-        chainId: stablecoinChainId,
-      })
+      void submitSupply(token, amount, onBehalfOf)
     }
   }
 
   function reset() {
     setPhase('idle')
+    setSimulateError(undefined)
     pendingSupplyRef.current = null
     resetApproveWrite()
     resetSupplyWrite()
