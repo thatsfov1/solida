@@ -78,6 +78,12 @@ export const FIELD_INPUT =
 export const FIELD_CHECKBOX_LABEL = 'flex items-center gap-2'
 export const FIELD_ERROR = 'text-xs text-danger m-0'
 
+// A visually prominent variant of FIELD_INPUT for the one or two numeric
+// entry points that should read as the page's primary value (e.g. a
+// transfer amount) rather than a regular form field.
+export const AMOUNT_INPUT =
+  'flex-1 min-w-0 text-2xl md:text-3xl font-mono font-semibold text-text-h bg-bg border border-border rounded-lg px-3 py-2 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-50'
+
 export const HINT = 'text-[11px] text-text mb-3'
 export const NOTE = 'text-[11px] text-text mt-4'
 
