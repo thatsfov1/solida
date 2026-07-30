@@ -1,4 +1,5 @@
 import type { AavePosition } from './aavePosition'
+import { formatTokenAmount } from './formatTokenAmount'
 
 // Common decimal precision every reserve's amount is scaled to before being
 // summed across tokens with different `decimals` (USDC/USDT: 6, DAI: 18).
@@ -33,6 +34,15 @@ export interface NominalAggregateEntry {
 // holds its $1 peg, not a live price feed (this app has none). Any blocked
 // or not-yet-loaded entry makes the whole total unavailable rather than
 // silently under-reporting it.
+// Presentation-boundary formatting for a nominal amountRaw (NOMINAL_DECIMALS
+// scale) - shared so every screen that shows a blended nominal total (the
+// dashboard overview, the wallet portfolio summary) renders it identically.
+export function formatNominalAmount(amountRaw: bigint): string {
+  const isNegative = amountRaw < 0n
+  const magnitude = isNegative ? -amountRaw : amountRaw
+  return `${isNegative ? '-' : ''}$${formatTokenAmount(magnitude, NOMINAL_DECIMALS, 2)}`
+}
+
 export function aggregateNominal(
   entries: readonly NominalAggregateEntry[],
   unavailableReason: string,

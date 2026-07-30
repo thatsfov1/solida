@@ -1,40 +1,18 @@
-import { useConnection } from 'wagmi'
-import { stablecoinChainId } from '../../config/tokens'
+import { Link } from 'react-router-dom'
+import { getAaveReserve } from '../../config/aave'
 import { useStablecoinBalances } from '../../hooks/useStablecoinBalances'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
-import ConnectWalletButton from '../wallet/ConnectWalletButton'
-import EmptyState from '../ui/EmptyState'
 import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
 import { TokenCell } from '../ui/TokenCell'
-import { AMOUNT, BTN_GHOST, TABLE, TABLE_SCROLL, TABLE_TD, TABLE_TH, TABLE_TR_LAST } from '../ui/classNames'
+import { BTN_GHOST } from '../ui/classNames'
 
+// Assumes the caller (WalletPage) already confirmed the wallet is connected
+// on Sepolia - this is the main content of the page, not a state gate.
 function StablecoinBalances() {
-  const { isConnected } = useConnection()
-  const { balances, isWrongNetwork, isLoading, isError, refetch } = useStablecoinBalances()
-
-  if (!isConnected) {
-    return (
-      <EmptyState
-        title="Connect to view balances"
-        description="Connect a Sepolia wallet to view your supported stablecoin balances."
-        action={<ConnectWalletButton />}
-      />
-    )
-  }
-
-  if (isWrongNetwork) {
-    return (
-      <Panel wide>
-        <PanelMessage variant="warning">
-          Stablecoin balances are only available on Sepolia (chain {stablecoinChainId}). Switch
-          networks to view them.
-        </PanelMessage>
-      </Panel>
-    )
-  }
+  const { balances, isLoading, isError, refetch } = useStablecoinBalances()
 
   return (
-    <Panel>
+    <Panel wide>
       <PanelTitle>Stablecoin Balances</PanelTitle>
       {isError && (
         <PanelMessage variant="error">
@@ -44,25 +22,19 @@ function StablecoinBalances() {
           </button>
         </PanelMessage>
       )}
-      <div className={TABLE_SCROLL}>
-        <table className={TABLE}>
-          <thead>
-            <tr>
-              <th scope="col" className={TABLE_TH}>
-                Token
-              </th>
-              <th scope="col" className={TABLE_TH}>
-                Balance
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {balances.map(({ token, balance, isError: tokenIsError }) => (
-              <tr key={token.address} className={TABLE_TR_LAST}>
-                <td className={TABLE_TD}>
-                  <TokenCell symbol={token.symbol} name={token.name} />
-                </td>
-                <td className={`${TABLE_TD} ${AMOUNT}`}>
+      <ul className="flex flex-col">
+        {balances.map(({ token, balance, isError: tokenIsError }) => {
+          const isAaveEnabled = getAaveReserve(token.symbol) !== undefined
+
+          return (
+            <li
+              key={token.address}
+              className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 border-b border-border last:border-b-0"
+            >
+              <TokenCell symbol={token.symbol} name={token.name} />
+
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-lg text-text-h text-right">
                   {tokenIsError
                     ? 'Error'
                     : isLoading && balance === undefined
@@ -70,12 +42,23 @@ function StablecoinBalances() {
                       : balance !== undefined
                         ? formatTokenAmount(balance, token.decimals)
                         : '—'}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </span>
+
+                <div className="flex items-center gap-2">
+                  <Link to="/transfer" className={BTN_GHOST}>
+                    Send
+                  </Link>
+                  {isAaveEnabled && (
+                    <Link to="/staking" className={BTN_GHOST}>
+                      Supply
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
     </Panel>
   )
 }

@@ -40,8 +40,11 @@ export const BTN_ROW = 'flex gap-2 max-w-[420px] mb-4'
 export const PANEL = 'w-full max-w-[560px] mt-6 p-5 border border-border rounded-lg bg-surface'
 export const PANEL_WIDE = 'max-w-none'
 
-export const PANEL_TITLE =
-  'text-sm uppercase tracking-[0.06em] mb-4 pl-2.5 border-l-[3px] [border-image:var(--accent-gradient)_1]'
+const PANEL_TITLE_BASE = 'text-sm uppercase tracking-[0.06em] pl-2.5 border-l-[3px] [border-image:var(--accent-gradient)_1]'
+export const PANEL_TITLE = cx(PANEL_TITLE_BASE, 'mb-4')
+// Same heading style, no bottom margin - for headings used inline in a flex
+// row (e.g. a <summary> row) rather than stacked above following content.
+export const PANEL_TITLE_INLINE = PANEL_TITLE_BASE
 
 export const PANEL_MESSAGE = 'text-[13px] m-0'
 export const PANEL_MESSAGE_WARNING = 'text-warning'

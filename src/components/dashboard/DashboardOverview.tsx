@@ -1,15 +1,8 @@
 import type { NominalAggregate } from '../../utils/dashboardAggregate'
 import type { DashboardNominalSummary } from '../../utils/dashboardAggregate'
-import { NOMINAL_DECIMALS } from '../../utils/dashboardAggregate'
-import { formatTokenAmount } from '../../utils/formatTokenAmount'
+import { formatNominalAmount } from '../../utils/dashboardAggregate'
 import { Panel, PanelTitle } from '../ui/Panel'
 import { HINT, NOTE, cx } from '../ui/classNames'
-
-function formatNominal(amountRaw: bigint): string {
-  const isNegative = amountRaw < 0n
-  const magnitude = isNegative ? -amountRaw : amountRaw
-  return `${isNegative ? '-' : ''}$${formatTokenAmount(magnitude, NOMINAL_DECIMALS, 2)}`
-}
 
 interface OverviewCardProps {
   label: string
@@ -42,7 +35,7 @@ function OverviewCard({ label, aggregate, isLoading }: OverviewCardProps) {
       <span className={OVERVIEW_CARD_LABEL}>{label}</span>
       {aggregate.status === 'available' ? (
         <span className={cx(OVERVIEW_CARD_VALUE, aggregate.amountRaw < 0n && 'text-danger')}>
-          {formatNominal(aggregate.amountRaw)}
+          {formatNominalAmount(aggregate.amountRaw)}
         </span>
       ) : (
         <>

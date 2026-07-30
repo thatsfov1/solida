@@ -1,20 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { useConnection } from 'wagmi'
 import { getExplorerTxUrl } from '../../config/tokens'
-import { usernameRegistryChainId } from '../../config/usernameRegistry'
 import { useCurrentUsername, useUsernameRegistryAction } from '../../hooks/useUsernameRegistry'
-import { isWrongNetwork as checkWrongNetwork } from '../../utils/networkGuard'
-import { shortenHash } from '../../utils/shortenHash'
 import {
   MAX_USERNAME_LENGTH,
   MIN_USERNAME_LENGTH,
   isValidUsernameFormat,
   normalizeUsernameInput,
 } from '../../utils/usernameInput'
-import CopyButton from '../ui/CopyButton'
-import EmptyState from '../ui/EmptyState'
-import { Panel, PanelTitle, PanelMessage } from '../ui/Panel'
-import ConnectWalletButton from './ConnectWalletButton'
+import { Panel, PanelMessage } from '../ui/Panel'
 import {
   BTN,
   BTN_OUTLINE,
@@ -24,6 +18,7 @@ import {
   FIELD_INPUT,
   FIELD_LABEL,
   HINT,
+  PANEL_TITLE_INLINE,
   btnToggleClass,
 } from '../ui/classNames'
 
@@ -45,8 +40,12 @@ function usernameFormatError(input: string): string | undefined {
   return undefined
 }
 
+// Assumes the caller (WalletPage) already confirmed the wallet is connected
+// on Sepolia. Collapsed by default: username status is secondary to the
+// portfolio summary and balances above, and is already summarized in the
+// disclosure's own header, so it doesn't need to dominate the page.
 function UsernameManager() {
-  const { address, isConnected, chainId } = useConnection()
+  const { address } = useConnection()
   const { username, isLoading, refetch, isRegistryConfigured } = useCurrentUsername(address)
 
   const [formInput, setFormInput] = useState('')
@@ -63,38 +62,15 @@ function UsernameManager() {
       },
     })
 
-  const isWrongNetwork = checkWrongNetwork(isConnected, chainId, usernameRegistryChainId)
   const isBusy = status === 'wallet_confirmation' || status === 'pending'
-
-  if (!isConnected) {
-    return (
-      <EmptyState
-        title="Connect to manage a username"
-        description="Connect a Sepolia wallet to register or update your app-specific @username."
-        action={<ConnectWalletButton />}
-      />
-    )
-  }
 
   if (!isRegistryConfigured) {
     return (
-      <Panel>
-        <PanelTitle>Username</PanelTitle>
-        <PanelMessage variant="warning">
+      <Panel wide>
+        <h2 className={PANEL_TITLE_INLINE}>Account</h2>
+        <PanelMessage variant="warning" className="mt-4">
           The username registry is not configured for this deployment (missing
           VITE_USERNAME_REGISTRY_ADDRESS). @usernames are unavailable until it is set.
-        </PanelMessage>
-      </Panel>
-    )
-  }
-
-  if (isWrongNetwork) {
-    return (
-      <Panel>
-        <PanelTitle>Username</PanelTitle>
-        <PanelMessage variant="warning">
-          Username management is only available on Sepolia (chain {usernameRegistryChainId}). Switch
-          networks to continue.
         </PanelMessage>
       </Panel>
     )
@@ -200,82 +176,76 @@ function UsernameManager() {
   }
 
   return (
-    <Panel>
-      <PanelTitle>Username</PanelTitle>
+    <Panel as="details" wide className="group">
+      <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-3 py-1 rounded-lg [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2">
+        <h2 className={PANEL_TITLE_INLINE}>Account</h2>
+        <span className="flex items-center gap-2 text-[13px] text-text">
+          <span>{isLoading ? 'Loading…' : username ? `@${username}` : 'No username yet'}</span>
+          <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-180">
+            ⌄
+          </span>
+        </span>
+      </summary>
 
-      <dl className="flex flex-col gap-2.5 m-0">
-        <div className="flex items-baseline justify-between text-[13px]">
-          <dt className="text-text">Address</dt>
-          <dd className="m-0 inline-flex items-center gap-2 text-text-h font-mono">
-            <span className="whitespace-nowrap">{address ? shortenHash(address) : '—'}</span>
-            {address && <CopyButton value={address} label="wallet address" />}
-          </dd>
-        </div>
-        <div className="flex items-baseline justify-between text-[13px]">
-          <dt className="text-text">Username</dt>
-          <dd className="m-0 text-text-h font-mono">
-            {isLoading ? 'Loading…' : username ? `@${username}` : 'Not registered'}
-          </dd>
-        </div>
-      </dl>
+      <div className="mt-4">
+        <p className={HINT}>
+          @usernames are specific to this app&apos;s Sepolia registry contract - they are not ENS and
+          do not resolve anywhere outside this dApp.
+        </p>
 
-      <p className={HINT}>
-        @usernames are specific to this app&apos;s Sepolia registry contract - they are not ENS and
-        do not resolve anywhere outside this dApp.
-      </p>
+        {!isLoading && !username && usernameField('register', 'Register', 'Registering…')}
 
-      {!isLoading && !username && usernameField('register', 'Register', 'Registering…')}
-
-      {!isLoading && username && (
-        <>
-          <div className={BTN_ROW} role="group" aria-label="Username actions">
-            <button
-              type="button"
-              className={btnToggleClass(openAction === 'change')}
-              aria-pressed={openAction === 'change'}
-              disabled={isBusy}
-              onClick={() => openForm('change')}
-            >
-              Change
-            </button>
-            <button
-              type="button"
-              className={btnToggleClass(openAction === 'release')}
-              aria-pressed={openAction === 'release'}
-              disabled={isBusy}
-              onClick={() => openForm('release')}
-            >
-              Release
-            </button>
-          </div>
-
-          {openAction === 'change' && usernameField('change', 'Change username', 'Changing…')}
-
-          {openAction === 'release' && (
-            <div className="mt-3">
-              <PanelMessage variant="warning">
-                Releasing @{username} frees it for any other wallet to register. This cannot be
-                undone.
-              </PanelMessage>
-              <div className={BTN_ROW}>
-                <button type="button" className={BTN} disabled={isBusy} onClick={handleRelease}>
-                  {isBusy && action === 'release' ? 'Releasing…' : 'Confirm release'}
-                </button>
-                <button
-                  type="button"
-                  className={BTN_OUTLINE}
-                  disabled={isBusy}
-                  onClick={() => openForm('release')}
-                >
-                  Cancel
-                </button>
-              </div>
+        {!isLoading && username && (
+          <>
+            <div className={BTN_ROW} role="group" aria-label="Username actions">
+              <button
+                type="button"
+                className={btnToggleClass(openAction === 'change')}
+                aria-pressed={openAction === 'change'}
+                disabled={isBusy}
+                onClick={() => openForm('change')}
+              >
+                Change
+              </button>
+              <button
+                type="button"
+                className={btnToggleClass(openAction === 'release')}
+                aria-pressed={openAction === 'release'}
+                disabled={isBusy}
+                onClick={() => openForm('release')}
+              >
+                Release
+              </button>
             </div>
-          )}
-        </>
-      )}
 
-      {statusMessage}
+            {openAction === 'change' && usernameField('change', 'Change username', 'Changing…')}
+
+            {openAction === 'release' && (
+              <div className="mt-3">
+                <PanelMessage variant="warning">
+                  Releasing @{username} frees it for any other wallet to register. This cannot be
+                  undone.
+                </PanelMessage>
+                <div className={BTN_ROW}>
+                  <button type="button" className={BTN} disabled={isBusy} onClick={handleRelease}>
+                    {isBusy && action === 'release' ? 'Releasing…' : 'Confirm release'}
+                  </button>
+                  <button
+                    type="button"
+                    className={BTN_OUTLINE}
+                    disabled={isBusy}
+                    onClick={() => openForm('release')}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {statusMessage}
+      </div>
     </Panel>
   )
 }

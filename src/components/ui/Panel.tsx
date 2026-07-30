@@ -11,13 +11,14 @@ import {
 } from './classNames'
 
 interface PanelProps {
+  as?: ElementType
   wide?: boolean
   className?: string
   children: ReactNode
 }
 
-export function Panel({ wide, className = '', children }: PanelProps) {
-  return <section className={cx(PANEL, wide && PANEL_WIDE, className)}>{children}</section>
+export function Panel({ as: Tag = 'section', wide, className = '', children }: PanelProps) {
+  return <Tag className={cx(PANEL, wide && PANEL_WIDE, className)}>{children}</Tag>
 }
 
 interface PanelTitleProps {
