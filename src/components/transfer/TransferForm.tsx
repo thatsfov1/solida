@@ -46,6 +46,7 @@ function TransferForm(props: UseTransferFormStateResult) {
     showRecipientError,
     recipientErrorMessage,
     showAmountError,
+    isSubmitDisabled,
     handleSubmit,
     status,
     errorMessage,
@@ -180,7 +181,7 @@ function TransferForm(props: UseTransferFormStateResult) {
           </div>
         )}
 
-        <button type="submit" className={cx(BTN, 'w-full text-center mt-2')} disabled={isBusy}>
+        <button type="submit" className={cx(BTN, 'w-full text-center mt-2')} disabled={isSubmitDisabled}>
           {status === 'wallet_confirmation'
             ? 'Confirm in wallet…'
             : status === 'pending'

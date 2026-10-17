@@ -63,3 +63,24 @@ export function resolveRecipient(
   // the read hasn't reported back yet (e.g. still enabling on the first render).
   return { status: 'resolving' }
 }
+
+// The message to show under the recipient field for a given outcome, or
+// undefined when there is nothing to complain about (still resolving, or a
+// valid recipient). An empty field reports "required" - the form only shows
+// it once the user has tried to submit.
+export function getRecipientErrorMessage(outcome: ResolvedRecipient): string | undefined {
+  switch (outcome.status) {
+    case 'empty': {
+      const result = validateRecipient('', undefined)
+      return result.valid ? undefined : result.error
+    }
+    case 'invalid_username':
+    case 'registry_unavailable':
+    case 'not_found':
+      return outcome.error
+    case 'resolved':
+      return outcome.result.valid ? undefined : outcome.result.error
+    case 'resolving':
+      return undefined
+  }
+}

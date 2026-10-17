@@ -50,6 +50,7 @@ function AaveSupplyWithdrawForm(props: UseAaveFormStateResult) {
     showAmountError,
     needsApproval,
     isBusy,
+    isSubmitDisabled,
     handleSubmit,
     supplyHook,
     withdrawHook,
@@ -246,7 +247,7 @@ function AaveSupplyWithdrawForm(props: UseAaveFormStateResult) {
           </div>
         )}
 
-        <button type="submit" className={cx(BTN, 'w-full text-center mt-2')} disabled={isBusy}>
+        <button type="submit" className={cx(BTN, 'w-full text-center mt-2')} disabled={isSubmitDisabled}>
           {statusLabel}
         </button>
       </form>

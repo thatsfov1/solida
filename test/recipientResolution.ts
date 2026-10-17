@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { UseUsernameResolutionResult } from "../src/hooks/useUsernameResolution.ts";
-import { resolveRecipient } from "../src/utils/recipientResolution.ts";
+import { getRecipientErrorMessage, resolveRecipient } from "../src/utils/recipientResolution.ts";
 
 const CONNECTED_ADDRESS = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8" as const;
 const OTHER_ADDRESS = "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC" as const;
@@ -144,5 +144,43 @@ describe("resolveRecipient - @username input", () => {
     if (outcome.status === "resolved") {
       assert.equal(outcome.result.valid, false);
     }
+  });
+});
+
+describe("getRecipientErrorMessage", () => {
+  it("reports a required recipient for an empty field", () => {
+    assert.equal(getRecipientErrorMessage({ status: "empty" }), "Recipient address is required.");
+  });
+
+  it("passes through username errors", () => {
+    assert.equal(
+      getRecipientErrorMessage({ status: "not_found", error: "@bob is not registered." }),
+      "@bob is not registered.",
+    );
+    assert.equal(getRecipientErrorMessage({ status: "invalid_username", error: "bad" }), "bad");
+    assert.equal(getRecipientErrorMessage({ status: "registry_unavailable", error: "off" }), "off");
+  });
+
+  it("passes through an invalid resolved recipient's error", () => {
+    assert.equal(
+      getRecipientErrorMessage({
+        status: "resolved",
+        source: "address",
+        result: { valid: false, error: "Enter a valid EVM address." },
+      }),
+      "Enter a valid EVM address.",
+    );
+  });
+
+  it("has no message while resolving or for a valid recipient", () => {
+    assert.equal(getRecipientErrorMessage({ status: "resolving" }), undefined);
+    assert.equal(
+      getRecipientErrorMessage({
+        status: "resolved",
+        source: "address",
+        result: { valid: true, address: OTHER_ADDRESS },
+      }),
+      undefined,
+    );
   });
 });

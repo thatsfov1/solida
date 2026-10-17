@@ -49,6 +49,10 @@ export interface UseAaveSupplyResult {
 // `simulateError` below instead.
 const GAS_ESTIMATE_BUFFER_PERCENT = 120n
 
+// Without a public client we can't estimate gas, so we refuse to send rather
+// than fall back to the wallet's own (unreliable) estimation described above.
+const NETWORK_CLIENT_UNAVAILABLE_ERROR = 'Network client unavailable. Try again.'
+
 // Supplying to Aave is a one- or two-transaction flow: an optional ERC-20
 // `approve` (skipped when the current allowance already covers the amount),
 // followed by the Aave Pool `supply` call. `phase` tracks which leg is
@@ -112,7 +116,7 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
       }
 
       if (!publicClient) {
-        writeApprove(approveArgs)
+        setSimulateError(new Error(NETWORK_CLIENT_UNAVAILABLE_ERROR))
         return
       }
 
@@ -137,7 +141,7 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
       }
 
       if (!publicClient) {
-        writeSupply(supplyArgs)
+        setSimulateError(new Error(NETWORK_CLIENT_UNAVAILABLE_ERROR))
         return
       }
 

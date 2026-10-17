@@ -3,7 +3,8 @@ import type { Hash } from 'viem'
 import { useConnection } from 'wagmi'
 import { sepoliaStablecoins, type StablecoinConfig } from '../config/tokens'
 import { formatTokenAmount } from '../utils/formatTokenAmount'
-import { resolveRecipient, type ResolvedRecipient } from '../utils/recipientResolution'
+import { getRecipientErrorMessage, resolveRecipient, type ResolvedRecipient } from '../utils/recipientResolution'
+import { isTransferSubmitDisabled } from '../utils/submitGuard'
 import { validateAmount, type AmountValidationResult, type RecipientValidationResult } from '../utils/transferValidation'
 import { useStablecoinBalances } from './useStablecoinBalances'
 import { useStablecoinTransfer, type TransferStatus } from './useStablecoinTransfer'
@@ -28,6 +29,7 @@ export interface UseTransferFormStateResult {
   showRecipientError: boolean
   recipientErrorMessage: string | undefined
   showAmountError: boolean
+  isSubmitDisabled: boolean
   handleSubmit: (event: FormEvent) => void
   status: TransferStatus
   errorMessage: string | undefined
@@ -67,16 +69,17 @@ export function useTransferFormState(): UseTransferFormStateResult {
   const recipientResult = recipientOutcome.status === 'resolved' ? recipientOutcome.result : undefined
   const amountResult = validateAmount(amountInput, token.decimals, tokenBalance, token.symbol)
 
-  const recipientErrorMessage =
-    recipientOutcome.status === 'invalid_username' ||
-    recipientOutcome.status === 'registry_unavailable' ||
-    recipientOutcome.status === 'not_found'
-      ? recipientOutcome.error
-      : recipientResult && !recipientResult.valid
-        ? recipientResult.error
-        : undefined
+  const recipientErrorMessage = getRecipientErrorMessage(recipientOutcome)
   const showRecipientError = (submitAttempted || recipientInput.trim() !== '') && recipientErrorMessage !== undefined
   const showAmountError = (submitAttempted || amountInput.trim() !== '') && !amountResult.valid
+  const isSubmitDisabled = isTransferSubmitDisabled({
+    isBusy,
+    recipientInput,
+    amountInput,
+    recipientOutcome,
+    recipientErrorMessage,
+    amountResult,
+  })
 
   function handleFieldChange() {
     // A fresh edit after a finished attempt starts a clean slate rather than
@@ -133,6 +136,7 @@ export function useTransferFormState(): UseTransferFormStateResult {
     showRecipientError,
     recipientErrorMessage,
     showAmountError,
+    isSubmitDisabled,
     handleSubmit,
     status,
     errorMessage,

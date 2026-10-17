@@ -5,7 +5,6 @@ export interface AaveReserveConfig {
   symbol: string
   underlying: StablecoinConfig
   aTokenAddress: Address
-  sourceUrl: string
 }
 
 export const aaveChainId = stablecoinChainId
@@ -13,12 +12,11 @@ export const aaveChainId = stablecoinChainId
 // Aave v3 Sepolia market. Verified against the Aave address book source and
 // cross-checked against Sepolia Etherscan on 2026-07-21:
 // https://github.com/bgd-labs/aave-address-book/blob/main/src/AaveV3Sepolia.sol
-const AAVE_ADDRESS_BOOK_SOURCE =
-  'https://github.com/bgd-labs/aave-address-book/blob/main/src/AaveV3Sepolia.sol'
-
+//
+// This Pool address is duplicated in the subgraph project and must stay in
+// sync with both: solida-aave-history-subgraph/subgraph.yaml (source.address)
+// and solida-aave-history-subgraph/networks.json (sepolia.Pool.address).
 export const aavePoolAddress: Address = '0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951'
-
-export const aavePoolAddressesProviderAddress: Address = '0x012bAC54348C0E635dCAc9D5FB99f06F24136C9A'
 
 // aToken addresses for the reserves this app's token config (tokens.ts)
 // cares about. Keyed by symbol, not by address, so the filter below can
@@ -42,7 +40,6 @@ export const aaveSepoliaReserves: readonly AaveReserveConfig[] = sepoliaStableco
     symbol: token.symbol,
     underlying: token,
     aTokenAddress: aTokenAddressBySymbol[token.symbol],
-    sourceUrl: AAVE_ADDRESS_BOOK_SOURCE,
   }))
 
 export function getAaveReserve(symbol: string): AaveReserveConfig | undefined {

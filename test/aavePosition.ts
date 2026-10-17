@@ -36,7 +36,6 @@ function makeReserve(token: StablecoinConfig): AaveReserveConfig {
     symbol: token.symbol,
     underlying: token,
     aTokenAddress: "0x2222222222222222222222222222222222222222",
-    sourceUrl: "https://example.com",
   };
 }
 

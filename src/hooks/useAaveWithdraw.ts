@@ -37,6 +37,10 @@ export interface UseAaveWithdrawResult {
 // wallets do instead of surfacing the revert reason.
 const GAS_ESTIMATE_BUFFER_PERCENT = 120n
 
+// Without a public client we can't estimate gas, so we refuse to send rather
+// than fall back to the wallet's own (unreliable) estimation described above.
+const NETWORK_CLIENT_UNAVAILABLE_ERROR = 'Network client unavailable. Try again.'
+
 export function useAaveWithdraw(options: UseAaveWithdrawOptions = {}): UseAaveWithdrawResult {
   const { onConfirmed } = options
   const onConfirmedRef = useRef(onConfirmed)
@@ -96,7 +100,7 @@ export function useAaveWithdraw(options: UseAaveWithdrawOptions = {}): UseAaveWi
     }
 
     if (!publicClient) {
-      writeContract(withdrawArgs)
+      setSimulateError(new Error(NETWORK_CLIENT_UNAVAILABLE_ERROR))
       return
     }
 
