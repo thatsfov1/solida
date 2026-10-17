@@ -12,6 +12,10 @@ export const aaveChainId = stablecoinChainId
 // Aave v3 Sepolia market. Verified against the Aave address book source and
 // cross-checked against Sepolia Etherscan on 2026-07-21:
 // https://github.com/bgd-labs/aave-address-book/blob/main/src/AaveV3Sepolia.sol
+//
+// This Pool address is duplicated in the subgraph project and must stay in
+// sync with both: solida-aave-history-subgraph/subgraph.yaml (source.address)
+// and solida-aave-history-subgraph/networks.json (sepolia.Pool.address).
 export const aavePoolAddress: Address = '0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951'
 
 // aToken addresses for the reserves this app's token config (tokens.ts)

@@ -11,6 +11,8 @@ dataSources:
       # Aave v3 Pool proxy on Sepolia. Supply/Withdraw are emitted here (not
       # the implementation address) because the proxy delegatecalls into the
       # implementation, which logs events under address(this) == the proxy.
+      # Keep this address (and startBlock) identical to networks.json and to
+      # aavePoolAddress in ../src/config/aave.ts.
       address: "0x6Ae43d3271ff6888e7Fc43Fd7321a503ff738951"
       abi: Pool
       startBlock: 3433156
