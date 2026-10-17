@@ -89,6 +89,12 @@ The resolved address is always shown before the transfer is submitted, and the
 transfer only ever fires from the same explicit "Send" action a direct-address
 transfer would use — resolving a username never auto-submits anything.
 
+The **Send** button is disabled while the `@username` is still resolving and
+while a non-empty recipient or amount fails validation (`utils/submitGuard.ts`,
+`isTransferSubmitDisabled`). An untouched form stays clickable on purpose, so
+clicking Send shows the "required" messages. `handleSubmit` re-checks the same
+conditions before calling `transfer`, as a second line of defence.
+
 ## 3. Aave supply / withdraw flow
 
 ```mermaid
@@ -114,10 +120,24 @@ sequenceDiagram
   SW->>SW: Refetch wallet + aToken balances<br/>(and Dashboard net principal / yield)
 ```
 
-`useAaveWithdraw` always withdraws "all" using viem's `maxUint256`, matching
-Aave's own documented convention — this avoids a stale-amount race against
-interest that accrues between reading the aToken balance and the transaction
-confirming.
+When the user ticks "Withdraw all", `useAaveWithdraw` is called with viem's
+`maxUint256`, matching Aave's own documented convention — this avoids a
+stale-amount race against interest that accrues between reading the aToken
+balance and the transaction confirming. A partial withdrawal passes the
+validated amount instead.
+
+Before each supply, approve or withdraw write, the hook estimates gas through the
+public RPC client and passes it explicitly (estimate × 1.2), so a wallet cannot
+substitute its own oversized fallback limit. If the estimate fails (the call
+would revert) or the public client is unavailable ("Network client unavailable.
+Try again."), the hook goes to its `error` state and **no transaction is sent**.
+The supply/withdraw button uses `isAaveSubmitDisabled` (`utils/submitGuard.ts`):
+disabled while busy or while a non-empty amount is invalid, and for "Withdraw
+all" only enabled when the aToken balance is above zero.
+
+All write hooks (transfer, Aave supply/withdraw, username registry) turn errors
+into user-facing text through the single `utils/describeContractError.ts`
+(wallet rejection, Aave revert codes, generic revert, fallback).
 
 ## 4. Key modules
 
@@ -125,7 +145,7 @@ confirming.
 | --- | --- | --- |
 | Config | `src/config/*.ts` | Chain IDs, contract addresses, ABIs, explorer URLs — the single source of truth every hook/component reads from. No component hardcodes an address. |
 | Hooks (data) | `src/hooks/use*.ts` | Wraps `wagmi`/`Apollo`/`TanStack Query` reads and writes; owns loading/error/stale-request state per source. |
-| Utils (pure) | `src/utils/*.ts` | Framework-free calculation and validation logic — recipient parsing, amount validation, net-principal/yield math, transaction-phase derivation. This is the layer covered by `test/*.ts`. |
+| Utils (pure) | `src/utils/*.ts` | Framework-free calculation and validation logic — recipient parsing, amount validation, submit-button gating, error-message mapping, net-principal/yield math, transaction-phase derivation. This is the layer covered by `test/*.ts`. |
 | Components/Pages | `src/components/**`, `src/pages/**` | Presentation and user flow only; delegate all data-fetching and calculation to hooks/utils above. |
 | Contracts | `contracts/UsernameRegistry.sol` | The only custom on-chain code in this project. See its NatSpec for the full design rationale. |
 

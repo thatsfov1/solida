@@ -4,7 +4,7 @@ A short, repeatable script for demonstrating Solida live on Sepolia — e.g. for
 thesis defense. Every step below is safe to repeat: none of it uses real funds.
 
 Before starting, make sure the app is running (`npm run dev`) with `.env`
-configured per [README.md § Environment variables](../README.md#environment-variables),
+(copied from `.env.example`) configured per [README.md § Environment variables](../README.md#environment-variables),
 and that `VITE_USERNAME_REGISTRY_ADDRESS` points at a deployed
 `UsernameRegistry` (see [README.md § Deploying UsernameRegistry](../README.md#deploying-usernameregistry-to-sepolia)).
 
@@ -56,4 +56,6 @@ and that `VITE_USERNAME_REGISTRY_ADDRESS` points at a deployed
 | Transfer history is empty or shows a setup message | `VITE_ETHERSCAN_API_KEY` is unset, or Etherscan is rate-limiting | Set a free Etherscan API key in `.env`; the panel's own message distinguishes "not configured" from "rate limited" |
 | Aave staking history / dashboard yield always says "unavailable" | No `VITE_AAVE_SUBGRAPH_URL` is configured — expected out of the box, since no official Aave-hosted Sepolia subgraph exists | Either treat this as the expected default (wallet and aToken balances are still fully live and correct without it), or self-host a compatible subgraph and set the URL — see [README.md § External dependencies](../README.md#external-dependencies) |
 | Dashboard yield says "history may be truncated" | The Aave subgraph returned the maximum indexed events (`aaveHistoryLimit`, currently 100) on one side | Expected for a very active demo wallet; not a bug. Use a fresh wallet for a clean demo if this comes up |
+| Send / Supply / Withdraw button is greyed out | A recipient or amount is entered but invalid (bad address, own or zero address, unregistered `@name`, amount of zero, too many decimals, above the balance), a `@name` is still resolving, or "Withdraw all" is ticked with nothing supplied | Read the red message under the field and fix the value; an empty form keeps the button active so you can see the "required" messages |
+| "Network client unavailable. Try again." on Supply/Withdraw | The app could not get its public RPC client, so it refuses to send without a gas estimate | Wait a moment and retry; if it persists, check the network/RPC and reload the page |
 | A transaction stays "Confirm in wallet…" forever | The wallet prompt was dismissed/ignored, not explicitly rejected | Reopen the wallet extension; if truly stuck, refresh the page and resubmit |
