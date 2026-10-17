@@ -1,14 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react'
-import {
-  BaseError,
-  ContractFunctionRevertedError,
-  UserRejectedRequestError,
-  type Address,
-  type Hash,
-} from 'viem'
+import type { Address, Hash } from 'viem'
 import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
 import { erc20TransferAbi } from '../config/erc20Abi'
 import { stablecoinChainId, type StablecoinConfig } from '../config/tokens'
+import { describeContractError } from '../utils/describeContractError'
 import { deriveTransactionPhase } from '../utils/transactionPhase'
 
 export type TransferStatus = 'idle' | 'wallet_confirmation' | 'pending' | 'success' | 'error'
@@ -30,30 +25,6 @@ export interface UseStablecoinTransferResult {
   txHash: Hash | undefined
   transfer: (params: TransferParams) => void
   reset: () => void
-}
-
-function describeError(error: unknown): string {
-  if (error instanceof BaseError) {
-    const rejection = error.walk((e) => e instanceof UserRejectedRequestError)
-    if (rejection) {
-      return 'Transaction rejected in wallet.'
-    }
-
-    const revert = error.walk((e) => e instanceof ContractFunctionRevertedError)
-    if (revert instanceof ContractFunctionRevertedError) {
-      return revert.reason
-        ? `Transaction reverted: ${revert.reason}`
-        : 'Transaction reverted by the token contract.'
-    }
-
-    return error.shortMessage || 'Transaction failed. Please try again.'
-  }
-
-  if (error instanceof Error) {
-    return error.message
-  }
-
-  return 'Transaction failed. Please try again.'
 }
 
 export function useStablecoinTransfer(
@@ -94,8 +65,8 @@ export function useStablecoinTransfer(
   }, [writeStatus, receiptStatus])
 
   const errorMessage = useMemo(() => {
-    if (writeStatus === 'error') return describeError(writeError)
-    if (receiptStatus === 'error') return describeError(receiptError)
+    if (writeStatus === 'error') return describeContractError(writeError)
+    if (receiptStatus === 'error') return describeContractError(receiptError)
     return undefined
   }, [writeStatus, writeError, receiptStatus, receiptError])
 
