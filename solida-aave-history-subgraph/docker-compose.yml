@@ -19,7 +19,10 @@ services:
       postgres_pass: let-me-in
       postgres_db: graph-node
       ipfs: "ipfs:5001"
-      ethereum: "mainnet:http://host.docker.internal:8545"
+      # Network name must match `network:` in subgraph.yaml and networks.json.
+      # Run with: SEPOLIA_RPC_URL=<your Sepolia RPC URL> docker compose up
+      # (never commit the URL - it usually embeds a provider API key).
+      ethereum: "sepolia:${SEPOLIA_RPC_URL:?Set SEPOLIA_RPC_URL to a Sepolia RPC endpoint}"
       GRAPH_LOG: info
   ipfs:
     image: ipfs/kubo:v0.17.0
