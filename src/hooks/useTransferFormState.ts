@@ -4,6 +4,7 @@ import { useConnection } from 'wagmi'
 import { sepoliaStablecoins, type StablecoinConfig } from '../config/tokens'
 import { formatTokenAmount } from '../utils/formatTokenAmount'
 import { resolveRecipient, type ResolvedRecipient } from '../utils/recipientResolution'
+import { isTransferSubmitDisabled } from '../utils/submitGuard'
 import { validateAmount, type AmountValidationResult, type RecipientValidationResult } from '../utils/transferValidation'
 import { useStablecoinBalances } from './useStablecoinBalances'
 import { useStablecoinTransfer, type TransferStatus } from './useStablecoinTransfer'
@@ -28,6 +29,7 @@ export interface UseTransferFormStateResult {
   showRecipientError: boolean
   recipientErrorMessage: string | undefined
   showAmountError: boolean
+  isSubmitDisabled: boolean
   handleSubmit: (event: FormEvent) => void
   status: TransferStatus
   errorMessage: string | undefined
@@ -77,6 +79,14 @@ export function useTransferFormState(): UseTransferFormStateResult {
         : undefined
   const showRecipientError = (submitAttempted || recipientInput.trim() !== '') && recipientErrorMessage !== undefined
   const showAmountError = (submitAttempted || amountInput.trim() !== '') && !amountResult.valid
+  const isSubmitDisabled = isTransferSubmitDisabled({
+    isBusy,
+    recipientInput,
+    amountInput,
+    recipientOutcome,
+    recipientErrorMessage,
+    amountResult,
+  })
 
   function handleFieldChange() {
     // A fresh edit after a finished attempt starts a clean slate rather than
@@ -133,6 +143,7 @@ export function useTransferFormState(): UseTransferFormStateResult {
     showRecipientError,
     recipientErrorMessage,
     showAmountError,
+    isSubmitDisabled,
     handleSubmit,
     status,
     errorMessage,

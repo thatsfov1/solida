@@ -4,6 +4,7 @@ import { useConnection } from 'wagmi'
 import { aaveSepoliaReserves, type AaveReserveConfig } from '../config/aave'
 import { formatTokenAmount } from '../utils/formatTokenAmount'
 import { needsApproval as checkNeedsApproval } from '../utils/aaveApproval'
+import { isAaveSubmitDisabled } from '../utils/submitGuard'
 import { validateAmount, type AmountValidationResult } from '../utils/transferValidation'
 import { useAaveReserveData } from './useAaveReserveData'
 import { useAaveSupply, type UseAaveSupplyResult } from './useAaveSupply'
@@ -31,6 +32,7 @@ export interface UseAaveFormStateResult {
   showAmountError: boolean
   needsApproval: boolean
   isBusy: boolean
+  isSubmitDisabled: boolean
   handleSubmit: (event: FormEvent) => void
   supplyHook: UseAaveSupplyResult
   withdrawHook: UseAaveWithdrawResult
@@ -96,6 +98,15 @@ export function useAaveFormState(): UseAaveFormStateResult {
     !withdrawAll && (submitAttempted || amountInput.trim() !== '') && amountResult !== undefined && !amountResult.valid
 
   const needsApproval = mode === 'supply' && amountResult?.valid ? checkNeedsApproval(allowance, amountResult.amount) : false
+
+  const isSubmitDisabled = isAaveSubmitDisabled({
+    isBusy,
+    mode,
+    withdrawAll,
+    amountInput,
+    amountResult,
+    aTokenBalance,
+  })
 
   function handleFieldChange() {
     // A fresh edit after a finished attempt starts a clean slate rather than
@@ -176,6 +187,7 @@ export function useAaveFormState(): UseAaveFormStateResult {
     showAmountError,
     needsApproval,
     isBusy,
+    isSubmitDisabled,
     handleSubmit,
     supplyHook,
     withdrawHook,
