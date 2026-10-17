@@ -35,3 +35,4 @@ cache
 
 # Matchstick: rewritten on every `graph test` run
 tests/.latest.json
+tests/.bin/
