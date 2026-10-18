@@ -3,8 +3,8 @@ import { cx } from '../ui/classNames'
 
 const ROTATE_MS = 4000
 // Vertical distance between neighbouring cards; card height is CARD_HEIGHT.
-const SLOT = 200
-const CARD_HEIGHT = 176
+const SLOT = 244
+const CARD_HEIGHT = 220
 
 const LABEL = 'text-[10px] uppercase tracking-[0.06em] text-text'
 const NETWORK_CHIP =
@@ -155,7 +155,7 @@ function HeroShowcase() {
 
   return (
     <div
-      className="relative w-full max-w-[360px] h-[540px] mx-auto min-[900px]:mr-0 min-[900px]:ml-auto overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]"
+      className="relative w-full max-w-[360px] h-[620px] mx-auto min-[900px]:mr-0 min-[900px]:ml-auto overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]"
       aria-hidden="true"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -169,7 +169,7 @@ function HeroShowcase() {
           <div
             key={slide.id}
             className={cx(
-              'absolute left-0 right-0 top-1/2 p-5 border rounded-lg bg-surface transition-all duration-700 ease-in-out',
+              'absolute left-0 right-0 top-1/2 p-5 overflow-hidden border rounded-lg bg-surface transition-all duration-700 ease-in-out',
               isActive
                 ? 'border-accent-border shadow-[0_24px_48px_-20px_rgba(166,63,251,0.45)]'
                 : 'border-border shadow-[0_12px_24px_-16px_rgba(20,8,30,0.35)]',
