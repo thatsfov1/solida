@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    env:
+      # Placeholder: Vite inlines VITE_* values into the bundle and the app
+      # throws at startup without a project id. Never put a real key here.
+      VITE_WALLETCONNECT_PROJECT_ID: ci-placeholder-project-id
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  subgraph:
+    name: Subgraph tests (Matchstick)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: solida-aave-history-subgraph
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: yarn
+          cache-dependency-path: solida-aave-history-subgraph/yarn.lock
+      # The Matchstick binary needs libpq at runtime on Linux.
+      - run: sudo apt-get update && sudo apt-get install -y libpq5
+      - run: yarn install --frozen-lockfile
+      - run: yarn codegen
+      - run: yarn test

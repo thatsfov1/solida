@@ -1,5 +1,7 @@
 # Solida
 
+[![CI](https://github.com/thatsfov1/dyplom-web3/actions/workflows/ci.yml/badge.svg)](https://github.com/thatsfov1/dyplom-web3/actions/workflows/ci.yml)
+
 A **frontend-only, Sepolia testnet prototype** of a stablecoin wallet dApp, built
 for an engineering thesis. It demonstrates: wallet connection, ERC-20 stablecoin
 transfers (by address or by a custom on-chain `@username`), Aave v3 supply/
@@ -24,6 +26,7 @@ end to end, with no backend.
 - [External dependencies](#external-dependencies)
 - [Known limitations](#known-limitations)
 - [Security considerations](#security-considerations)
+- [Continuous integration](#continuous-integration)
 - [Commands](#commands)
 - [Project layout](#project-layout)
 
@@ -235,6 +238,16 @@ table (wrong network, confusing recipients, zero/self-transfer, insufficient
 balance, wallet rejection, indexer outages, exposed frontend keys,
 unverified-deployment risk) and additional notes on `UsernameRegistry`'s lack
 of an admin/upgrade path and on deployment-key handling.
+
+## Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request
+to `main`. The `app` job uses Node.js 22 and `npm ci`, then runs `npm run lint`,
+`npm run typecheck`, `npm test` (Solidity and TypeScript tests) and
+`npm run build`. It sets a placeholder `VITE_WALLETCONNECT_PROJECT_ID`; no real
+keys or secrets are used. The `subgraph` job installs `libpq5` and runs the
+Matchstick tests (`yarn codegen` and `yarn test`) in
+`solida-aave-history-subgraph/`. CI does not deploy anything.
 
 ## Commands
 
