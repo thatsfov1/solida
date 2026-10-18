@@ -137,7 +137,11 @@ all" only enabled when the aToken balance is above zero.
 
 All write hooks (transfer, Aave supply/withdraw, username registry) turn errors
 into user-facing text through the single `utils/describeContractError.ts`
-(wallet rejection, Aave revert codes, generic revert, fallback).
+(wallet rejection, Aave revert codes, UsernameRegistry custom errors decoded via
+the registry ABI, generic revert, fallback). Subgraph HTTP failures go through
+`utils/describeSubgraphError.ts`, which shows the reason from the response body
+instead of a bare status code. Unexpected rendering exceptions are caught by the
+router's `errorElement` (`pages/RouteErrorPage.tsx`).
 
 ## 4. Key modules
 

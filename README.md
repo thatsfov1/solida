@@ -84,6 +84,7 @@ by design, per this project's constraints:
 ```shell
 git clone <this repo>
 cd solida
+nvm use              # Node.js >= 22.12 (see .nvmrc)
 npm install
 cp .env.example .env   # fill in the required values, see below
 npm run dev
@@ -274,7 +275,7 @@ npx hardhat ignition deploy --network sepolia ignition/modules/UsernameRegistry.
 
 ```
 src/
-  app/            Composition root: providers (wagmi/Apollo/React Query), router
+  app/            Composition root: providers (wagmi/Apollo/React Query), router with an error boundary
   pages/          One component per route
   components/     Presentation, grouped by feature (wallet, transfer, aave, dashboard, ...)
   hooks/          Data-fetching hooks (wagmi/Apollo/TanStack Query), one concern each
