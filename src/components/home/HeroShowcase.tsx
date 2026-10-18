@@ -3,8 +3,8 @@ import { cx } from '../ui/classNames'
 
 const ROTATE_MS = 4000
 // Vertical distance between neighbouring cards; card height is CARD_HEIGHT.
-const SLOT = 244
-const CARD_HEIGHT = 220
+const SLOT = 256
+const CARD_HEIGHT = 232
 
 const LABEL = 'text-[10px] uppercase tracking-[0.06em] text-text'
 const NETWORK_CHIP =
@@ -55,6 +55,7 @@ const ACTIVITY = [
   { glyph: '↓', label: 'Received', amount: '+120.00 USDC' },
   { glyph: '↑', label: 'Sent', amount: '-250.00 USDC' },
   { glyph: '↑', label: 'Aave supply', amount: '500.00 USDC' },
+  { glyph: '↓', label: 'Aave withdrawal', amount: '100.00 DAI' },
 ]
 
 const BALANCES = [
@@ -90,6 +91,10 @@ const SLIDES: { id: string; content: ReactNode }[] = [
           <span className="text-2xl font-semibold text-text-h">500.00</span>
           <Token symbol="USDC" dotClass="bg-[#2775ca]" />
         </div>
+        <div className="flex items-center justify-between mt-2 py-1.5 px-3 border border-border rounded-lg text-[13px]">
+          <span className={LABEL}>Into</span>
+          <span className="font-semibold text-text-h">Aave v3 Pool</span>
+        </div>
         <Steps steps={['Approve USDC', 'Confirm supply', 'Confirmed on Sepolia']} doneCount={1} />
       </>
     ),
@@ -99,7 +104,7 @@ const SLIDES: { id: string; content: ReactNode }[] = [
     content: (
       <>
         <CardHeader title="Activity" />
-        <ul className="flex flex-col gap-2.5 list-none m-0 p-0">
+        <ul className="flex flex-col justify-between flex-1 list-none m-0 p-0">
           {ACTIVITY.map((row) => (
             <li key={row.label} className="flex items-center gap-2 text-[13px] text-text-h">
               <span className="inline-flex items-center justify-center w-5 h-5 rounded-full text-xs text-accent bg-accent-bg border border-accent-border">
@@ -118,7 +123,11 @@ const SLIDES: { id: string; content: ReactNode }[] = [
     content: (
       <>
         <CardHeader title="Wallet balances" />
-        <ul className="flex flex-col gap-2.5 list-none m-0 p-0">
+        <div className="flex items-baseline justify-between mb-3">
+          <span className="text-2xl font-semibold text-text-h">$12,480.32</span>
+          <span className={LABEL}>Total</span>
+        </div>
+        <ul className="flex flex-col justify-between flex-1 list-none m-0 p-0">
           {BALANCES.map((token) => (
             <li key={token.symbol} className="flex items-center gap-2">
               <Token symbol={token.symbol} dotClass={token.dotClass} />
@@ -155,7 +164,7 @@ function HeroShowcase() {
 
   return (
     <div
-      className="relative w-full max-w-[360px] h-[620px] mx-auto min-[900px]:mr-0 min-[900px]:ml-auto overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]"
+      className="relative w-full max-w-[360px] h-[640px] mx-auto min-[900px]:mr-0 min-[900px]:ml-auto overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]"
       aria-hidden="true"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -183,7 +192,7 @@ function HeroShowcase() {
               zIndex: isActive ? 2 : 1,
             }}
           >
-            {slide.content}
+            <div className="flex flex-col h-full">{slide.content}</div>
           </div>
         )
       })}
