@@ -1,7 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cx } from '../ui/classNames'
 
-const ROTATE_MS = 4000
 // Vertical distance between neighbouring cards; card height is CARD_HEIGHT.
 const SLOT = 256
 const CARD_HEIGHT = 232
@@ -64,9 +63,10 @@ const BALANCES = [
   { symbol: 'DAI', amount: '3,139.82', dotClass: 'bg-[#f4b731]' },
 ]
 
-const SLIDES: { id: string; content: ReactNode }[] = [
+const SLIDES: { id: string; label: string; content: ReactNode }[] = [
   {
     id: 'send',
+    label: 'Send to someone',
     content: (
       <>
         <CardHeader title="Send to someone" />
@@ -84,6 +84,7 @@ const SLIDES: { id: string; content: ReactNode }[] = [
   },
   {
     id: 'supply',
+    label: 'Supply to Aave',
     content: (
       <>
         <CardHeader title="Supply to Aave" />
@@ -101,6 +102,7 @@ const SLIDES: { id: string; content: ReactNode }[] = [
   },
   {
     id: 'activity',
+    label: 'Activity',
     content: (
       <>
         <CardHeader title="Activity" />
@@ -120,6 +122,7 @@ const SLIDES: { id: string; content: ReactNode }[] = [
   },
   {
     id: 'wallet',
+    label: 'Wallet balances',
     content: (
       <>
         <CardHeader title="Wallet balances" />
@@ -140,34 +143,17 @@ const SLIDES: { id: string; content: ReactNode }[] = [
   },
 ]
 
-function prefersReducedMotion(): boolean {
-  try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  } catch {
-    return false
-  }
-}
-
 // Decorative vertical "roulette": one full-colour card in the middle, its
-// neighbours dimmed above and below, advancing every few seconds. Purely
-// illustrative (hidden from assistive tech); pauses while hovered and does
-// not auto-advance when the user prefers reduced motion.
+// neighbours dimmed above and below. The previews are illustrative (hidden
+// from assistive tech); the dots beside them switch between the four.
 function HeroShowcase() {
   const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
-
-  useEffect(() => {
-    if (paused || prefersReducedMotion()) return
-    const timer = window.setInterval(() => setActive((i) => (i + 1) % SLIDES.length), ROTATE_MS)
-    return () => window.clearInterval(timer)
-  }, [paused])
 
   return (
+    <div className="flex items-center gap-4 w-full max-w-[392px] mx-auto min-[900px]:mr-0 min-[900px]:ml-auto">
     <div
-      className="relative w-full max-w-[360px] h-[640px] mx-auto min-[900px]:mr-0 min-[900px]:ml-auto overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]"
+      className="relative flex-1 min-w-0 h-[640px] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]"
       aria-hidden="true"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {SLIDES.map((slide, index) => {
         // -1 above, 0 active, 1 below; 2 waits out of sight before re-entering.
@@ -196,6 +182,22 @@ function HeroShowcase() {
           </div>
         )
       })}
+    </div>
+      <div className="flex flex-col gap-3" role="group" aria-label="Preview">
+        {SLIDES.map((slide, index) => (
+          <button
+            key={slide.id}
+            type="button"
+            className={cx(
+              'w-2 p-0 rounded-full border-none cursor-pointer transition-all duration-300 focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2',
+              index === active ? 'h-5 [background:var(--accent-gradient)]' : 'h-2 bg-border hover:bg-accent-border',
+            )}
+            aria-label={`Show ${slide.label}`}
+            aria-current={index === active}
+            onClick={() => setActive(index)}
+          />
+        ))}
+      </div>
     </div>
   )
 }
