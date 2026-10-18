@@ -1,43 +1,12 @@
 import { Link } from 'react-router-dom'
-import { BTN, BTN_OUTLINE, cx } from '../components/ui/classNames'
-
-const CAPABILITIES = ['Wallet', 'Transfer', 'Aave Staking', 'Activity', 'Dashboard']
+import HeroShowcase from '../components/home/HeroShowcase'
+import { BTN, BTN_OUTLINE } from '../components/ui/classNames'
 
 const HIGHLIGHTS = [
   { title: 'Send by @username', text: 'Pay an address or a registered @username on Sepolia.' },
   { title: 'Supply to Aave', text: 'Approve and supply USDC, USDT, or DAI in two wallet steps.' },
   { title: 'Track everything', text: 'Transfers and Aave activity in one history and dashboard.' },
 ]
-
-const TRANSFER_STEPS = ['Enter recipient', 'Review amount', 'Confirm in wallet']
-const SUPPLY_STEPS = ['Approve USDC', 'Confirm supply', 'Confirmed on Sepolia']
-
-const PREVIEW_CARD =
-  'w-full p-5 border border-border rounded-lg bg-surface shadow-[0_20px_40px_-24px_rgba(20,8,30,0.35)]'
-const PREVIEW_LABEL = 'text-[10px] uppercase tracking-[0.06em] text-text'
-
-function PreviewSteps({ steps, doneCount }: { steps: string[]; doneCount: number }) {
-  return (
-    <ol className="flex flex-col gap-1.5 list-none m-0 mt-4 p-0">
-      {steps.map((step, index) => {
-        const isDone = index < doneCount
-        return (
-          <li key={step} className="flex items-center gap-2 text-xs text-text">
-            <span
-              className={cx(
-                'inline-flex items-center justify-center w-4 h-4 rounded-full text-[9px] shrink-0',
-                isDone ? 'text-white [background:var(--accent-gradient)]' : 'border border-border',
-              )}
-            >
-              {isDone ? '✓' : index + 1}
-            </span>
-            <span className={isDone ? 'text-text-h' : undefined}>{step}</span>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
 
 function HomePage() {
   return (
@@ -66,22 +35,11 @@ function HomePage() {
           </Link>
         </div>
 
-        <ul className="flex flex-wrap gap-2 list-none mt-1 p-0">
-          {CAPABILITIES.map((capability) => (
-            <li
-              key={capability}
-              className="text-[11px] uppercase tracking-[0.04em] text-text border border-border rounded-lg py-[5px] px-2.5"
-            >
-              {capability}
-            </li>
-          ))}
-        </ul>
-
-        <ul className="grid gap-3 list-none m-0 mt-3 p-0 w-full">
+        <ul className="grid gap-5 list-none m-0 mt-4 p-0 w-full">
           {HIGHLIGHTS.map((item) => (
-            <li key={item.title} className="pl-3 border-l-2 border-accent-border">
-              <p className="m-0 text-[13px] font-semibold text-text-h">{item.title}</p>
-              <p className="m-0 text-xs leading-[1.5]">{item.text}</p>
+            <li key={item.title} className="pl-4 border-l-[3px] border-accent-border">
+              <p className="m-0 text-base font-semibold text-text-h">{item.title}</p>
+              <p className="m-0 text-sm leading-[1.5]">{item.text}</p>
             </li>
           ))}
         </ul>
@@ -91,50 +49,7 @@ function HomePage() {
         </p>
       </div>
 
-      <div
-        className="flex flex-col gap-4 w-full max-w-[360px] mx-auto min-[900px]:mr-0 min-[900px]:ml-auto"
-        aria-hidden="true"
-      >
-        <div className={PREVIEW_CARD}>
-          <div className="flex items-center justify-between mb-4">
-            <span className={PREVIEW_LABEL}>Send</span>
-            <span className="text-[10px] text-accent bg-accent-bg border border-accent-border rounded-full py-0.5 px-2">
-              Sepolia
-            </span>
-          </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-semibold text-text-h">250.00</span>
-            <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-text-h">
-              <span className="w-2 h-2 rounded-full bg-[#2775ca]" />
-              USDC
-            </span>
-          </div>
-          <div className="flex items-center justify-between mt-3 py-2 px-3 border border-border rounded-lg text-[13px]">
-            <span className={PREVIEW_LABEL}>To</span>
-            <span className="font-mono text-text-h">@alice</span>
-          </div>
-          <PreviewSteps steps={TRANSFER_STEPS} doneCount={2} />
-        </div>
-
-        <div className={PREVIEW_CARD}>
-          <div className="flex items-center justify-between mb-4">
-            <span className={PREVIEW_LABEL}>Supply to Aave</span>
-            <span className="text-[10px] text-accent bg-accent-bg border border-accent-border rounded-full py-0.5 px-2">
-              Sepolia
-            </span>
-          </div>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-semibold text-text-h">500.00</span>
-            <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-text-h">
-              <span className="w-2 h-2 rounded-full bg-[#2775ca]" />
-              USDC
-            </span>
-          </div>
-          <PreviewSteps steps={SUPPLY_STEPS} doneCount={1} />
-        </div>
-
-        <p className="text-[10px] text-text text-center m-0">Illustrative preview, not live data</p>
-      </div>
+      <HeroShowcase />
     </section>
   )
 }
