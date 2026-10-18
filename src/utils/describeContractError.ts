@@ -1,4 +1,5 @@
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from 'viem'
+import { MAX_USERNAME_LENGTH, MIN_USERNAME_LENGTH } from './usernameInput'
 
 // Aave V3's Pool contract reverts with plain numeric-string reason codes
 // (see aave-v3-core/contracts/protocol/libraries/helpers/Errors.sol) rather
@@ -21,6 +22,19 @@ export function describeAaveErrorCode(code: string): string | undefined {
   return AAVE_ERROR_MESSAGES[code]
 }
 
+// UsernameRegistry reverts with custom errors (contracts/UsernameRegistry.sol),
+// which viem decodes into `data.errorName` because the registry ABI carries the
+// error definitions. They have no revert reason string, so without this mapping
+// they would surface as the generic "Transaction reverted by the contract.".
+const USERNAME_REGISTRY_ERROR_MESSAGES: Readonly<Record<string, string>> = {
+  UsernameInvalidLength: `Username: use ${MIN_USERNAME_LENGTH}-${MAX_USERNAME_LENGTH} characters.`,
+  UsernameInvalidCharacter: 'Username: use only lowercase letters, digits, or underscores.',
+  UsernameAlreadyTaken: 'Username: this username is already taken. Try another one.',
+  AccountAlreadyHasUsername:
+    'Username: this account already has a username. Use change instead of register.',
+  AccountHasNoUsername: 'Username: this account has no username yet. Register one first.',
+}
+
 export function describeContractError(error: unknown): string {
   if (error instanceof BaseError) {
     const rejection = error.walk((e) => e instanceof UserRejectedRequestError)
@@ -30,6 +44,10 @@ export function describeContractError(error: unknown): string {
 
     const revert = error.walk((e) => e instanceof ContractFunctionRevertedError)
     if (revert instanceof ContractFunctionRevertedError) {
+      const errorName = revert.data?.errorName
+      const registryMessage = errorName ? USERNAME_REGISTRY_ERROR_MESSAGES[errorName] : undefined
+      if (registryMessage) return registryMessage
+
       const aaveMessage = revert.reason ? describeAaveErrorCode(revert.reason) : undefined
       if (aaveMessage) return aaveMessage
 

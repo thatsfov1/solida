@@ -56,6 +56,33 @@ describe("describeContractError", () => {
     assert.match(describeContractError(wrapper), /supply cap/i);
   });
 
+  it("maps each UsernameRegistry custom error to a friendly message", () => {
+    const expected: Record<string, RegExp> = {
+      UsernameInvalidLength: /3-20 characters/,
+      UsernameInvalidCharacter: /lowercase letters, digits, or underscores/,
+      UsernameAlreadyTaken: /already taken/,
+      AccountAlreadyHasUsername: /already has a username/,
+      AccountHasNoUsername: /no username yet/,
+    };
+    for (const [errorName, pattern] of Object.entries(expected)) {
+      const revert = Object.assign(Object.create(ContractFunctionRevertedError.prototype), {
+        reason: undefined,
+        data: { errorName, args: [] },
+      }) as ContractFunctionRevertedError;
+      const wrapper = new BaseError("Execution reverted", { cause: revert });
+      assert.match(describeContractError(wrapper), pattern, errorName);
+    }
+  });
+
+  it("falls back to the generic message for an unknown custom error", () => {
+    const revert = Object.assign(Object.create(ContractFunctionRevertedError.prototype), {
+      reason: undefined,
+      data: { errorName: "SomethingElse", args: [] },
+    }) as ContractFunctionRevertedError;
+    const wrapper = new BaseError("Execution reverted", { cause: revert });
+    assert.equal(describeContractError(wrapper), "Transaction reverted by the contract.");
+  });
+
   it("falls back to a generic message when a revert has no reason", () => {
     const revert = Object.assign(Object.create(ContractFunctionRevertedError.prototype), {
       reason: undefined,
