@@ -7,7 +7,7 @@ import { filterTransactions, type HistoryFilter } from '../../utils/transactionF
 import type { HistoryOperation, HistoryTransaction } from '../../types/transaction'
 import CopyButton from '../ui/CopyButton'
 import { Panel, PanelMessage } from '../ui/Panel'
-import { BTN_GHOST, BTN_ROW, cx, btnToggleClass } from '../ui/classNames'
+import { BTN_GHOST, cx, btnToggleClass } from '../ui/classNames'
 
 const FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'all', label: 'All activity' },
@@ -108,12 +108,12 @@ function TransactionHistory({ filter, setFilter, transactions, combined, transfe
         </div>
       </div>
 
-      <div className={cx(BTN_ROW, 'mt-5')} role="group" aria-label="Filter transactions">
+      <div className="flex gap-2 max-w-[520px] mt-5 mb-4" role="group" aria-label="Filter transactions">
         {FILTERS.map((option) => (
           <button
             key={option.value}
             type="button"
-            className={btnToggleClass(filter === option.value)}
+            className={cx(btnToggleClass(filter === option.value), 'whitespace-nowrap px-2 sm:px-3.5')}
             aria-pressed={filter === option.value}
             onClick={() => setFilter(option.value)}
           >
