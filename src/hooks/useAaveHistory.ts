@@ -10,6 +10,7 @@ import {
   type AaveUserHistoryVars,
 } from '../services/aaveSubgraph'
 import type { HistoryTransaction } from '../types/transaction'
+import { describeSubgraphError } from '../utils/describeSubgraphError'
 import { isWrongNetwork as checkWrongNetwork } from '../utils/networkGuard'
 
 export interface UseAaveHistoryResult {
@@ -51,7 +52,7 @@ export function useAaveHistory(): UseAaveHistoryResult {
     transactions,
     isLoading: shouldQuery && loading,
     isError: shouldQuery && Boolean(error),
-    errorMessage: error?.message,
+    errorMessage: describeSubgraphError(error),
     isUnavailable: !isAaveSubgraphConfigured,
     refetch: () => {
       void refetch()
