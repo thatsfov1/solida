@@ -6,11 +6,11 @@ const FOOTER_LINK =
 
 function Footer() {
   return (
-    <footer className="mt-12 border-t border-border bg-surface">
+    <footer className="mt-8 border-t border-border bg-surface">
       <div
         className={cx(
           CONTAINER,
-          'grid grid-cols-1 min-[900px]:grid-cols-[minmax(180px,1fr)_auto_minmax(260px,1fr)] items-center gap-3 min-[900px]:gap-5 min-h-[88px] py-[18px] text-[11px] text-center min-[900px]:text-left',
+          'grid grid-cols-1 min-[900px]:grid-cols-[minmax(180px,1fr)_auto_minmax(260px,1fr)] items-center gap-3 min-[900px]:gap-5 py-3 text-[11px] text-center min-[900px]:text-left',
         )}
       >
         <div className="grid gap-0.5 text-text">
