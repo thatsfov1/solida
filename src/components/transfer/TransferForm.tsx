@@ -4,6 +4,7 @@ import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import { shortenHash } from '../../utils/shortenHash'
 import CopyButton from '../ui/CopyButton'
 import { Panel, PanelMessage } from '../ui/Panel'
+import { SuccessBanner } from '../ui/SuccessBanner'
 import {
   AMOUNT_INPUT,
   BTN,
@@ -197,17 +198,12 @@ function TransferForm(props: UseTransferFormStateResult) {
       )}
 
       {status === 'success' && txHash && (
-        <PanelMessage variant="success" role="status">
-          Transfer confirmed.{' '}
-          <a
-            href={getExplorerTxUrl(txHash)}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="View transfer transaction on Sepolia Etherscan (opens in a new tab)"
-          >
-            View on Etherscan
-          </a>
-        </PanelMessage>
+        <SuccessBanner
+          title="Transfer confirmed"
+          linkHref={getExplorerTxUrl(txHash)}
+          linkLabel="View on Etherscan ↗"
+          linkAriaLabel="View transfer transaction on Sepolia Etherscan (opens in a new tab)"
+        />
       )}
     </Panel>
   )

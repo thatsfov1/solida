@@ -113,7 +113,7 @@
   background-size: 200% 100%;
 }
 
-@keyframes username-success-in {
+@keyframes success-banner-in {
   from {
     opacity: 0;
     transform: translateY(-6px) scale(0.98);
@@ -124,12 +124,12 @@
   }
 }
 
-.username-success-banner {
-  animation: username-success-in 0.35s ease-out;
+.success-banner {
+  animation: success-banner-in 0.35s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .username-success-banner {
+  .success-banner {
     animation: none;
   }
 }

@@ -9,6 +9,7 @@ import {
   normalizeUsernameInput,
 } from '../../utils/usernameInput'
 import { Panel, PanelMessage } from '../ui/Panel'
+import { SuccessBanner } from '../ui/SuccessBanner'
 import {
   BTN,
   BTN_OUTLINE,
@@ -114,35 +115,18 @@ function UsernameManager() {
         {errorMessage}
       </PanelMessage>
     ) : status === 'success' && txHash ? (
-      <div
-        role="status"
-        className="username-success-banner mt-4 flex items-start gap-3 rounded-xl border border-accent-border bg-accent-bg p-4"
-      >
-        <span
-          aria-hidden="true"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-base font-bold text-white"
-        >
-          ✓
-        </span>
-        <div className="min-w-0">
-          <p className="m-0 text-[15px] font-semibold text-text-h">
-            {action === 'release'
-              ? 'Username released'
-              : action === 'change'
-                ? 'Username changed'
-                : 'Username registered'}
-          </p>
-          <a
-            href={getExplorerTxUrl(txHash)}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-1 inline-block text-[13px] font-medium text-accent underline underline-offset-2"
-            aria-label="View username transaction on Sepolia Etherscan (opens in a new tab)"
-          >
-            View on Etherscan ↗
-          </a>
-        </div>
-      </div>
+      <SuccessBanner
+        title={
+          action === 'release'
+            ? 'Username released'
+            : action === 'change'
+              ? 'Username changed'
+              : 'Username registered'
+        }
+        linkHref={getExplorerTxUrl(txHash)}
+        linkLabel="View on Etherscan ↗"
+        linkAriaLabel="View username transaction on Sepolia Etherscan (opens in a new tab)"
+      />
     ) : null
 
   function usernameField(formAction: FormAction, submitLabel: string, busyLabel: string) {
