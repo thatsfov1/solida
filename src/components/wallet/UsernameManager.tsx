@@ -8,6 +8,7 @@ import {
   isValidUsernameFormat,
   normalizeUsernameInput,
 } from '../../utils/usernameInput'
+import { ErrorBanner } from '../ui/ErrorBanner'
 import { Panel, PanelMessage } from '../ui/Panel'
 import { SuccessBanner } from '../ui/SuccessBanner'
 import {
@@ -111,9 +112,7 @@ function UsernameManager() {
 
   const statusMessage =
     status === 'error' && errorMessage ? (
-      <PanelMessage variant="error" role="alert">
-        {errorMessage}
-      </PanelMessage>
+      <ErrorBanner>{errorMessage}</ErrorBanner>
     ) : status === 'success' && txHash ? (
       <SuccessBanner
         title={

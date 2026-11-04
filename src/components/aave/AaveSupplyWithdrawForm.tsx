@@ -2,6 +2,7 @@ import { aaveSepoliaReserves } from '../../config/aave'
 import { getExplorerTxUrl } from '../../config/tokens'
 import type { UseAaveFormStateResult } from '../../hooks/useAaveFormState'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
+import { ErrorBanner } from '../ui/ErrorBanner'
 import { Panel, PanelMessage } from '../ui/Panel'
 import {
   AMOUNT_INPUT,
@@ -260,9 +261,7 @@ function AaveSupplyWithdrawForm(props: UseAaveFormStateResult) {
       )}
 
       {activeHook.status === 'error' && activeHook.errorMessage && (
-        <PanelMessage variant="error" role="alert">
-          {activeHook.errorMessage}
-        </PanelMessage>
+        <ErrorBanner>{activeHook.errorMessage}</ErrorBanner>
       )}
 
       {activeHook.status === 'success' && (

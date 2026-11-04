@@ -3,6 +3,7 @@ import type { UseTransferFormStateResult } from '../../hooks/useTransferFormStat
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import { shortenHash } from '../../utils/shortenHash'
 import CopyButton from '../ui/CopyButton'
+import { ErrorBanner } from '../ui/ErrorBanner'
 import { Panel, PanelMessage } from '../ui/Panel'
 import { SuccessBanner } from '../ui/SuccessBanner'
 import {
@@ -192,9 +193,7 @@ function TransferForm(props: UseTransferFormStateResult) {
       </form>
 
       {status === 'error' && errorMessage && (
-        <PanelMessage variant="error" role="alert">
-          {errorMessage}
-        </PanelMessage>
+        <ErrorBanner>{errorMessage}</ErrorBanner>
       )}
 
       {status === 'success' && txHash && (
