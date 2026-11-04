@@ -5,7 +5,7 @@ import { aavePoolAddress } from '../config/aave'
 import { aavePoolSupplyAbi } from '../config/aaveAbi'
 import { erc20ApproveAbi } from '../config/erc20Abi'
 import { stablecoinChainId, type StablecoinConfig } from '../config/tokens'
-import { needsApproval } from '../utils/aaveApproval'
+import { isNewApprovalConfirmation, needsApproval } from '../utils/aaveApproval'
 import { describeContractError } from '../utils/describeContractError'
 
 export type AaveSupplyStatus =
@@ -27,6 +27,9 @@ export interface AaveSupplyParams {
 
 export interface UseAaveSupplyOptions {
   onConfirmed?: () => void
+  // Fired once per confirmed approve transaction, regardless of whether the
+  // follow-up supply succeeds, so callers can refresh the on-chain allowance.
+  onApproved?: () => void
 }
 
 export interface UseAaveSupplyResult {
@@ -58,10 +61,13 @@ const NETWORK_CLIENT_UNAVAILABLE_ERROR = 'Network client unavailable. Try again.
 // followed by the Aave Pool `supply` call. `phase` tracks which leg is
 // active; it's the source of truth the derived `status` is built from.
 export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupplyResult {
-  const { onConfirmed } = options
+  const { onConfirmed, onApproved } = options
   const onConfirmedRef = useRef(onConfirmed)
+  const onApprovedRef = useRef(onApproved)
+  const lastApprovedHashRef = useRef<Hash | undefined>(undefined)
   useEffect(() => {
     onConfirmedRef.current = onConfirmed
+    onApprovedRef.current = onApproved
   })
 
   const publicClient = usePublicClient({ chainId: stablecoinChainId })
@@ -164,6 +170,15 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
       void submitSupply(token, amount, onBehalfOf)
     }
   }, [phase, approveReceiptStatus, submitSupply])
+
+  // The allowance changes on-chain as soon as approve confirms, so refresh it
+  // then - not only after supply succeeds, which may revert (e.g. code 51).
+  useEffect(() => {
+    if (isNewApprovalConfirmation(approveTxHash, approveReceiptStatus, lastApprovedHashRef.current)) {
+      lastApprovedHashRef.current = approveTxHash
+      onApprovedRef.current?.()
+    }
+  }, [approveTxHash, approveReceiptStatus])
 
   useEffect(() => {
     if (supplyTxHash !== undefined && supplyReceiptStatus === 'success') {

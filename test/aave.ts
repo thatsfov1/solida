@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { aaveSepoliaReserves, getAaveReserve } from "../src/config/aave.ts";
 import { sepoliaStablecoins } from "../src/config/tokens.ts";
-import { needsApproval } from "../src/utils/aaveApproval.ts";
+import { isNewApprovalConfirmation, needsApproval } from "../src/utils/aaveApproval.ts";
 
 describe("needsApproval", () => {
   it("requires approval when allowance is unknown", () => {
@@ -62,5 +62,22 @@ describe("getAaveReserve", () => {
 
   it("returns undefined for a symbol with no Aave reserve", () => {
     assert.equal(getAaveReserve("NOT_A_RESERVE"), undefined);
+  });
+});
+
+describe("isNewApprovalConfirmation", () => {
+  it("fires for a confirmed approve that has not been reported yet", () => {
+    assert.equal(isNewApprovalConfirmation("0xabc", "success", undefined), true);
+    assert.equal(isNewApprovalConfirmation("0xabc", "success", "0xold"), true);
+  });
+
+  it("does not fire twice for the same approve hash", () => {
+    assert.equal(isNewApprovalConfirmation("0xabc", "success", "0xabc"), false);
+  });
+
+  it("does not fire without a hash or before/without confirmation", () => {
+    assert.equal(isNewApprovalConfirmation(undefined, "success", undefined), false);
+    assert.equal(isNewApprovalConfirmation("0xabc", "pending", undefined), false);
+    assert.equal(isNewApprovalConfirmation("0xabc", "error", undefined), false);
   });
 });

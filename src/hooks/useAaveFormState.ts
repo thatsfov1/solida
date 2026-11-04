@@ -54,6 +54,9 @@ export function useAaveFormState(): UseAaveFormStateResult {
   const [submitAttempted, setSubmitAttempted] = useState(false)
 
   const supplyHook = useAaveSupply({
+    onApproved: () => {
+      refetchAave()
+    },
     onConfirmed: () => {
       refetchWallet()
       refetchAave()
