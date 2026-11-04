@@ -4,7 +4,7 @@ import { formatTokenAmount } from '../../utils/formatTokenAmount'
 import { shortenHash } from '../../utils/shortenHash'
 import CopyButton from '../ui/CopyButton'
 import { ErrorBanner } from '../ui/ErrorBanner'
-import { Panel, PanelMessage } from '../ui/Panel'
+import { Panel } from '../ui/Panel'
 import { SuccessBanner } from '../ui/SuccessBanner'
 import {
   AMOUNT_INPUT,
