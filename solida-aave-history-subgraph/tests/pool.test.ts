@@ -17,7 +17,7 @@ describe("handleSupply", () => {
     let onBehalfOf = Address.fromString("0x0000000000000000000000000000000000000002")
     let amount = BigInt.fromI32(1000)
 
-    let event = createSupplyEvent(reserve, sender, onBehalfOf, 0, amount)
+    let event = createSupplyEvent(reserve, sender, onBehalfOf, amount, 0)
     handleSupply(event)
 
     let id = event.transaction.hash.toHexString() + "-" + event.logIndex.toString()

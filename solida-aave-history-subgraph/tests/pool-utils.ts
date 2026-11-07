@@ -6,8 +6,8 @@ export function createSupplyEvent(
   reserve: Address,
   user: Address,
   onBehalfOf: Address,
-  referralCode: i32,
-  amount: BigInt
+  amount: BigInt,
+  referralCode: i32
 ): Supply {
   let supplyEvent = changetype<Supply>(newMockEvent())
 
@@ -16,10 +16,10 @@ export function createSupplyEvent(
   supplyEvent.parameters.push(new ethereum.EventParam("reserve", ethereum.Value.fromAddress(reserve)))
   supplyEvent.parameters.push(new ethereum.EventParam("user", ethereum.Value.fromAddress(user)))
   supplyEvent.parameters.push(new ethereum.EventParam("onBehalfOf", ethereum.Value.fromAddress(onBehalfOf)))
+  supplyEvent.parameters.push(new ethereum.EventParam("amount", ethereum.Value.fromUnsignedBigInt(amount)))
   supplyEvent.parameters.push(
     new ethereum.EventParam("referralCode", ethereum.Value.fromUnsignedBigInt(BigInt.fromI32(referralCode)))
   )
-  supplyEvent.parameters.push(new ethereum.EventParam("amount", ethereum.Value.fromUnsignedBigInt(amount)))
 
   return supplyEvent
 }
