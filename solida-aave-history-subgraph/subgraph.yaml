@@ -36,7 +36,7 @@ dataSources:
         # Pool events (Borrow, Repay, LiquidationCall, ReserveDataUpdated,
         # FlashLoan, etc.) are relevant to this thesis dApp, so they are not
         # indexed.
-        - event: Supply(indexed address,address,indexed address,uint16,uint256)
+        - event: Supply(indexed address,address,indexed address,uint256,indexed uint16)
           handler: handleSupply
         - event: Withdraw(indexed address,indexed address,indexed address,uint256)
           handler: handleWithdraw
