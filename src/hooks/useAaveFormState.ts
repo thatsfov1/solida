@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { maxUint256 } from 'viem'
 import { useConnection } from 'wagmi'
 import { aaveSepoliaReserves, type AaveReserveConfig } from '../config/aave'
-import { formatTokenAmount } from '../utils/formatTokenAmount'
+import { toAmountInputValue } from '../utils/toAmountInputValue'
 import { needsApproval as checkNeedsApproval } from '../utils/aaveApproval'
 import { isAaveSubmitDisabled } from '../utils/submitGuard'
 import { validateAmount, type AmountValidationResult } from '../utils/transferValidation'
@@ -146,7 +146,7 @@ export function useAaveFormState(): UseAaveFormStateResult {
 
   function handleMax() {
     if (walletBalance === undefined || !reserve) return
-    setAmountInput(formatTokenAmount(walletBalance, reserve.underlying.decimals))
+    setAmountInput(toAmountInputValue(walletBalance, reserve.underlying.decimals))
   }
 
   function handleSubmit(event: FormEvent) {

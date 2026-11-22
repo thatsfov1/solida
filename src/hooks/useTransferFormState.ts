@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import type { Hash } from 'viem'
 import { useConnection } from 'wagmi'
 import { sepoliaStablecoins, type StablecoinConfig } from '../config/tokens'
-import { formatTokenAmount } from '../utils/formatTokenAmount'
+import { toAmountInputValue } from '../utils/toAmountInputValue'
 import { getRecipientErrorMessage, resolveRecipient, type ResolvedRecipient } from '../utils/recipientResolution'
 import { isTransferSubmitDisabled } from '../utils/submitGuard'
 import { validateAmount, type AmountValidationResult, type RecipientValidationResult } from '../utils/transferValidation'
@@ -104,7 +104,7 @@ export function useTransferFormState(): UseTransferFormStateResult {
 
   function handleMax() {
     if (tokenBalance === undefined) return
-    setAmountInput(formatTokenAmount(tokenBalance, token.decimals))
+    setAmountInput(toAmountInputValue(tokenBalance, token.decimals))
   }
 
   function handleSubmit(event: FormEvent) {
