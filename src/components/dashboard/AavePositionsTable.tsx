@@ -1,17 +1,11 @@
 import { Link } from 'react-router-dom'
 import type { AavePosition } from '../../utils/aavePosition'
 import { formatTokenAmount } from '../../utils/formatTokenAmount'
+import { formatSignedValue } from '../../utils/signedAmount'
 import EmptyState from '../ui/EmptyState'
 import { Panel, PanelTitle } from '../ui/Panel'
 import { TokenCell } from '../ui/TokenCell'
 import { AMOUNT_MUTED, BTN, cx } from '../ui/classNames'
-
-function formatSigned(amountRaw: bigint, decimals: number): string {
-  if (amountRaw === 0n) return formatTokenAmount(amountRaw, decimals)
-  const isNegative = amountRaw < 0n
-  const magnitude = isNegative ? -amountRaw : amountRaw
-  return `${isNegative ? '-' : '+'}${formatTokenAmount(magnitude, decimals)}`
-}
 
 const STAT_LABEL = 'text-[10px] uppercase tracking-[0.04em] text-text'
 const STAT_VALUE = 'font-mono text-sm text-text-h'
@@ -112,7 +106,7 @@ function AavePositionsTable({ positions, isBalancesLoading, isHistoryLoading }: 
                         {notSupplied ? (
                           <span className={AMOUNT_MUTED}>Not supplied</span>
                         ) : position.yield.status === 'available' ? (
-                          formatSigned(position.yield.amountRaw, position.token.decimals)
+                          formatSignedValue(position.yield.amountRaw, position.token.decimals)
                         ) : isHistoryLoading || isBalancesLoading ? (
                           'Loading…'
                         ) : (
@@ -123,7 +117,7 @@ function AavePositionsTable({ positions, isBalancesLoading, isHistoryLoading }: 
                         <span className="text-[10px] text-text">
                           Net principal{' '}
                           {position.netPrincipal !== undefined
-                            ? formatSigned(position.netPrincipal, position.token.decimals)
+                            ? formatSignedValue(position.netPrincipal, position.token.decimals)
                             : isHistoryLoading
                               ? '…'
                               : 'unavailable'}

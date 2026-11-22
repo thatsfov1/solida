@@ -40,7 +40,10 @@ export interface NominalAggregateEntry {
 export function formatNominalAmount(amountRaw: bigint): string {
   const isNegative = amountRaw < 0n
   const magnitude = isNegative ? -amountRaw : amountRaw
-  return `${isNegative ? '-' : ''}$${formatTokenAmount(magnitude, NOMINAL_DECIMALS, 2)}`
+  const formatted = formatTokenAmount(magnitude, NOMINAL_DECIMALS, 2)
+  // Non-zero below one cent: "<$0.01" (sign first for negatives: "-<$0.01").
+  if (formatted.startsWith('<')) return `${isNegative ? '-' : ''}<$${formatted.slice(1)}`
+  return `${isNegative ? '-' : ''}$${formatted}`
 }
 
 export function aggregateNominal(

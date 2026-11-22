@@ -1,10 +1,10 @@
 import type { UseTransactionHistoryResult } from '../../hooks/useTransactionHistory'
 import { formatRelativeTime } from '../../utils/formatRelativeTime'
-import { formatTokenAmount } from '../../utils/formatTokenAmount'
+import { formatSignedByOperation } from '../../utils/signedAmount'
 import { shortenHash } from '../../utils/shortenHash'
 import { deriveAaveSourceStatus, deriveTransferSourceStatus, type SourceStatus } from '../../utils/historySourceStatus'
 import { filterTransactions, type HistoryFilter } from '../../utils/transactionFilter'
-import type { HistoryOperation, HistoryTransaction } from '../../types/transaction'
+import type { HistoryOperation } from '../../types/transaction'
 import CopyButton from '../ui/CopyButton'
 import { Panel, PanelMessage } from '../ui/Panel'
 import { BTN_GHOST, cx, btnToggleClass } from '../ui/classNames'
@@ -25,13 +25,6 @@ const OPERATION_META: Record<HistoryOperation, { label: string; glyph: string; i
 const OPERATION_BADGE = 'inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.04em] py-0.5 px-2 rounded-full border shrink-0'
 const OPERATION_BADGE_TRANSFER = 'border-border text-text bg-bg'
 const OPERATION_BADGE_AAVE = 'border-accent-border text-accent bg-accent-bg'
-
-function formatSignedAmount(tx: HistoryTransaction): string {
-  const magnitude = formatTokenAmount(tx.amountRaw, tx.amountDecimals)
-  if (tx.operation === 'incoming') return `+${magnitude}`
-  if (tx.operation === 'outgoing') return `-${magnitude}`
-  return magnitude
-}
 
 const STATUS_CHIP_BASE = 'inline-flex items-center text-[11px] uppercase tracking-[0.04em] py-0.5 px-2 rounded-full border shrink-0'
 
@@ -148,7 +141,7 @@ function TransactionHistory({ filter, setFilter, transactions, combined, transfe
                   </div>
 
                   <div className="flex items-center gap-4">
-                    <span className="font-mono text-lg text-text-h">{formatSignedAmount(tx)}</span>
+                    <span className="font-mono text-lg text-text-h">{formatSignedByOperation(tx)}</span>
                     <span className="inline-flex items-center gap-1.5">
                       <a
                         href={tx.explorerUrl}
