@@ -1,12 +1,13 @@
 interface SuccessBannerProps {
   title: string
+  description?: string
   linkHref: string
   linkLabel: string
   linkAriaLabel: string
   className?: string
 }
 
-export function SuccessBanner({ title, linkHref, linkLabel, linkAriaLabel, className = '' }: SuccessBannerProps) {
+export function SuccessBanner({ title, description, linkHref, linkLabel, linkAriaLabel, className = '' }: SuccessBannerProps) {
   return (
     <div
       role="status"
@@ -20,6 +21,7 @@ export function SuccessBanner({ title, linkHref, linkLabel, linkAriaLabel, class
       </span>
       <div className="min-w-0">
         <p className="m-0 text-[15px] font-semibold text-text-h">{title}</p>
+        {description && <p className="m-0 mt-1 text-[13px] text-text">{description}</p>}
         <a
           href={linkHref}
           target="_blank"

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useConnection } from 'wagmi'
 import { getExplorerTxUrl } from '../../config/tokens'
-import { useCurrentUsername, useUsernameRegistryAction } from '../../hooks/useUsernameRegistry'
+import { useCurrentUsername, useUsernameRegistryAction, type UsernameActionType } from '../../hooks/useUsernameRegistry'
+import { describeUsernameSuccess } from '../../utils/describeUsernameSuccess'
 import {
   MAX_USERNAME_LENGTH,
   MIN_USERNAME_LENGTH,
@@ -53,6 +54,11 @@ function UsernameManager() {
   const [formInput, setFormInput] = useState('')
   const [openAction, setOpenAction] = useState<PanelAction | undefined>(undefined)
   const [submitAttempted, setSubmitAttempted] = useState(false)
+  // Usernames at submit time, kept so the success message can say "from @a to
+  // @b" even after the on-chain state has been refetched.
+  const [lastSubmission, setLastSubmission] = useState<
+    { action: UsernameActionType; previous: string | undefined; next: string | undefined } | undefined
+  >(undefined)
 
   const { status, action, errorMessage, txHash, register, changeUsername, releaseUsername, reset } =
     useUsernameRegistryAction({
@@ -101,27 +107,28 @@ function UsernameManager() {
     if (isBusy || formatError) return
 
     const normalized = normalizeUsernameInput(formInput)
+    setLastSubmission({ action: formAction, previous: username, next: normalized })
     if (formAction === 'register') register(normalized)
     else changeUsername(normalized)
   }
 
   function handleRelease() {
     if (isBusy) return
+    setLastSubmission({ action: 'release', previous: username, next: undefined })
     releaseUsername()
   }
+
+  const successMessage = describeUsernameSuccess(
+    lastSubmission ?? { action: action ?? 'register', previous: undefined, next: undefined },
+  )
 
   const statusMessage =
     status === 'error' && errorMessage ? (
       <ErrorBanner>{errorMessage}</ErrorBanner>
     ) : status === 'success' && txHash ? (
       <SuccessBanner
-        title={
-          action === 'release'
-            ? 'Username released'
-            : action === 'change'
-              ? 'Username changed'
-              : 'Username registered'
-        }
+        title={successMessage.title}
+        description={successMessage.description}
         linkHref={getExplorerTxUrl(txHash)}
         linkLabel="View on Etherscan ↗"
         linkAriaLabel="View username transaction on Sepolia Etherscan (opens in a new tab)"
