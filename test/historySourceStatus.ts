@@ -62,68 +62,137 @@ describe("describeIncompleteHistory", () => {
   const unavailable: SourceStatus = { label: "unavailable", text: "Unavailable" };
   const needsConfig: SourceStatus = { label: "requires_configuration", text: "Requires configuration" };
 
-  it("is null when both sources are ready", () => {
-    assert.equal(describeIncompleteHistory(ready, ready), null);
+  const empty = (status: SourceStatus) => ({ status, hasData: false });
+  const loaded = (status: SourceStatus) => ({ status, hasData: true });
+
+  const TRANSFER_STALE =
+    "Transfer history could not be refreshed - showing previously loaded transfers, which may be incomplete.";
+  const AAVE_STALE =
+    "Aave history could not be refreshed - showing previously loaded Aave operations, which may be incomplete.";
+
+  describe("healthy sources", () => {
+    it("is null when both sources are ready, with or without data", () => {
+      assert.equal(describeIncompleteHistory(empty(ready), empty(ready)), null);
+      assert.equal(describeIncompleteHistory(loaded(ready), loaded(ready)), null);
+    });
+
+    it("is null while sources are still loading", () => {
+      assert.equal(describeIncompleteHistory(empty(loading), empty(ready)), null);
+      assert.equal(describeIncompleteHistory(empty(ready), empty(loading)), null);
+      assert.equal(describeIncompleteHistory(loaded(loading), loaded(loading)), null);
+    });
   });
 
-  it("is null while sources are still loading", () => {
-    assert.equal(describeIncompleteHistory(loading, ready), null);
-    assert.equal(describeIncompleteHistory(ready, loading), null);
-    assert.equal(describeIncompleteHistory(loading, loading), null);
+  describe("one source down with nothing loaded", () => {
+    it("says Aave only when transfer history failed", () => {
+      assert.equal(
+        describeIncompleteHistory(empty(error), empty(ready)),
+        "Showing Aave operations only - transfer history failed to load.",
+      );
+      assert.equal(
+        describeIncompleteHistory(empty(error), loaded(loading)),
+        "Showing Aave operations only - transfer history failed to load.",
+      );
+    });
+
+    it("says Aave only when the Etherscan key is missing", () => {
+      assert.equal(
+        describeIncompleteHistory(empty(needsConfig), empty(ready)),
+        "Showing Aave operations only - transfer history is not configured.",
+      );
+    });
+
+    it("says transfers only when Aave history failed", () => {
+      assert.equal(
+        describeIncompleteHistory(empty(ready), empty(error)),
+        "Showing transfers only - Aave history failed to load.",
+      );
+    });
+
+    it("says transfers only when no subgraph is configured", () => {
+      assert.equal(
+        describeIncompleteHistory(empty(ready), empty(unavailable)),
+        "Showing transfers only - Aave history is unavailable.",
+      );
+      assert.equal(
+        describeIncompleteHistory(empty(loading), empty(unavailable)),
+        "Showing transfers only - Aave history is unavailable.",
+      );
+    });
   });
 
-  it("says Aave only when transfer history failed", () => {
-    assert.equal(
-      describeIncompleteHistory(error, ready),
-      "Showing Aave operations only - transfer history failed to load.",
-    );
-    assert.equal(
-      describeIncompleteHistory(error, loading),
-      "Showing Aave operations only - transfer history failed to load.",
-    );
+  describe("one source failed after data was loaded", () => {
+    it("says transfers could not be refreshed when the other source is healthy", () => {
+      assert.equal(describeIncompleteHistory(loaded(error), empty(ready)), TRANSFER_STALE);
+      assert.equal(describeIncompleteHistory(loaded(error), loaded(ready)), TRANSFER_STALE);
+      assert.equal(describeIncompleteHistory(loaded(error), empty(loading)), TRANSFER_STALE);
+    });
+
+    it("says Aave could not be refreshed when the other source is healthy", () => {
+      assert.equal(describeIncompleteHistory(empty(ready), loaded(error)), AAVE_STALE);
+      assert.equal(describeIncompleteHistory(loaded(ready), loaded(error)), AAVE_STALE);
+      assert.equal(describeIncompleteHistory(empty(loading), loaded(error)), AAVE_STALE);
+    });
+
+    it("treats an unconfigured source as missing even if hasData is set", () => {
+      assert.equal(
+        describeIncompleteHistory(loaded(needsConfig), empty(ready)),
+        "Showing Aave operations only - transfer history is not configured.",
+      );
+      assert.equal(
+        describeIncompleteHistory(empty(ready), loaded(unavailable)),
+        "Showing transfers only - Aave history is unavailable.",
+      );
+    });
   });
 
-  it("says Aave only when the Etherscan key is missing", () => {
-    assert.equal(
-      describeIncompleteHistory(needsConfig, ready),
-      "Showing Aave operations only - transfer history is not configured.",
-    );
-  });
+  describe("both sources down", () => {
+    it("reports both as missing when neither has data", () => {
+      assert.equal(
+        describeIncompleteHistory(empty(error), empty(error)),
+        "No history can be shown - transfer history failed to load and Aave history failed to load.",
+      );
+      assert.equal(
+        describeIncompleteHistory(empty(needsConfig), empty(unavailable)),
+        "No history can be shown - transfer history is not configured and Aave history is unavailable.",
+      );
+      assert.equal(
+        describeIncompleteHistory(empty(error), empty(unavailable)),
+        "No history can be shown - transfer history failed to load and Aave history is unavailable.",
+      );
+      assert.equal(
+        describeIncompleteHistory(empty(needsConfig), empty(error)),
+        "No history can be shown - transfer history is not configured and Aave history failed to load.",
+      );
+    });
 
-  it("says transfers only when Aave history failed", () => {
-    assert.equal(
-      describeIncompleteHistory(ready, error),
-      "Showing transfers only - Aave history failed to load.",
-    );
-  });
+    it("reports both as not refreshed when both failed after loading data", () => {
+      assert.equal(
+        describeIncompleteHistory(loaded(error), loaded(error)),
+        "Transfer and Aave history could not be refreshed - showing previously loaded activity, which may be incomplete.",
+      );
+    });
 
-  it("says transfers only when no subgraph is configured", () => {
-    assert.equal(
-      describeIncompleteHistory(ready, unavailable),
-      "Showing transfers only - Aave history is unavailable.",
-    );
-    assert.equal(
-      describeIncompleteHistory(loading, unavailable),
-      "Showing transfers only - Aave history is unavailable.",
-    );
-  });
+    it("combines a stale transfer source with a missing Aave source", () => {
+      assert.equal(
+        describeIncompleteHistory(loaded(error), empty(error)),
+        `${TRANSFER_STALE} Aave history failed to load.`,
+      );
+      assert.equal(
+        describeIncompleteHistory(loaded(error), empty(unavailable)),
+        `${TRANSFER_STALE} Aave history is unavailable.`,
+      );
+    });
 
-  it("reports both sources when both are down", () => {
-    assert.equal(
-      describeIncompleteHistory(error, error),
-      "No history can be shown - transfer history failed to load and Aave history failed to load.",
-    );
-    assert.equal(
-      describeIncompleteHistory(needsConfig, unavailable),
-      "No history can be shown - transfer history is not configured and Aave history is unavailable.",
-    );
-    assert.equal(
-      describeIncompleteHistory(error, unavailable),
-      "No history can be shown - transfer history failed to load and Aave history is unavailable.",
-    );
-    assert.equal(
-      describeIncompleteHistory(needsConfig, error),
-      "No history can be shown - transfer history is not configured and Aave history failed to load.",
-    );
+    it("combines a stale Aave source with a missing transfer source", () => {
+      assert.equal(
+        describeIncompleteHistory(empty(error), loaded(error)),
+        `${AAVE_STALE} Transfer history failed to load.`,
+      );
+      assert.equal(
+        describeIncompleteHistory(empty(needsConfig), loaded(error)),
+        `${AAVE_STALE} Transfer history is not configured.`,
+      );
+    });
   });
 });

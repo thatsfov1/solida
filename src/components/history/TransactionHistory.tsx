@@ -49,7 +49,10 @@ function TransactionHistory({ filter, setFilter, transactions, combined, transfe
   const isLoading = transfer.isLoading || (!aave.isUnavailable && aave.isLoading)
   const transferStatus = deriveTransferSourceStatus(transfer)
   const aaveStatus = deriveAaveSourceStatus(aave)
-  const incompleteMessage = describeIncompleteHistory(transferStatus, aaveStatus)
+  const incompleteMessage = describeIncompleteHistory(
+    { status: transferStatus, hasData: transfer.transactions.length > 0 },
+    { status: aaveStatus, hasData: aave.transactions.length > 0 },
+  )
 
   return (
     <Panel wide>
