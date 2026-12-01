@@ -8,7 +8,7 @@ import {
   describeIncompleteHistory,
   type SourceStatus,
 } from '../../utils/historySourceStatus'
-import { filterTransactions, type HistoryFilter } from '../../utils/transactionFilter'
+import { filterIncludesTransfers, filterTransactions, type HistoryFilter } from '../../utils/transactionFilter'
 import type { HistoryOperation } from '../../types/transaction'
 import CopyButton from '../ui/CopyButton'
 import { Panel, PanelMessage } from '../ui/Panel'
@@ -177,7 +177,7 @@ function TransactionHistory({ filter, setFilter, transactions, combined, transfe
         )}
       </div>
 
-      {transfer.hasMore && (
+      {transfer.hasMore && filterIncludesTransfers(filter) && (
         <button
           type="button"
           className={cx(BTN_GHOST, 'mt-4')}

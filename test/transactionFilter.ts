@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { filterTransactions } from "../src/utils/transactionFilter.ts";
+import { filterIncludesTransfers, filterTransactions } from "../src/utils/transactionFilter.ts";
 import type { HistoryTransaction } from "../src/types/transaction.ts";
 
 function makeTx(overrides: Partial<HistoryTransaction>): HistoryTransaction {
@@ -48,5 +48,16 @@ describe("filterTransactions", () => {
     const copy = [...list];
     filterTransactions(list, "transfers");
     assert.deepEqual(list, copy);
+  });
+});
+
+describe("filterIncludesTransfers", () => {
+  it("is true for 'all' and 'transfers'", () => {
+    assert.equal(filterIncludesTransfers("all"), true);
+    assert.equal(filterIncludesTransfers("transfers"), true);
+  });
+
+  it("is false for the Aave-only 'staking' filter", () => {
+    assert.equal(filterIncludesTransfers("staking"), false);
   });
 });

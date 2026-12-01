@@ -15,3 +15,9 @@ export function filterTransactions(
   const category = categoryByFilter[filter]
   return transactions.filter((tx) => tx.category === category)
 }
+
+// Transfers are the only paginated source ("Load more"), so the control is
+// only meaningful while the active filter can show transfers.
+export function filterIncludesTransfers(filter: HistoryFilter): boolean {
+  return filter !== 'staking'
+}
