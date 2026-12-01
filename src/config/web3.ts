@@ -24,6 +24,16 @@ export const wagmiConfig = defaultWagmiConfig({
   chains,
   projectId,
   metadata,
+  // Explicit connector set: WalletConnect, injected and EIP-6963 only.
+  // Coinbase and the email/social auth connector are turned off (see
+  // @web3modal/base .../wagmi/utils/defaultConfig.js: `enableCoinbase`, and
+  // `auth.email` / `auth.socials` - the auth connector is created when either
+  // is truthy/non-empty, so both must be disabled).
+  enableWalletConnect: true,
+  enableInjected: true,
+  enableEIP6963: true,
+  enableCoinbase: false,
+  auth: { email: false, socials: [] },
 })
 
 createWeb3Modal({
