@@ -3,6 +3,13 @@ import { QueryClient } from '@tanstack/react-query'
 import { sepolia } from 'wagmi/chains'
 import type { Chain } from 'viem'
 
+const metadata = {
+  name: 'Solida',
+  description: 'Stablecoin wallet demo for USDC, USDT and DAI on Sepolia',
+  url: window.location.origin,
+  icons: [`${window.location.origin}/favicon.svg`],
+}
+
 export const projectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID
 
 if (!projectId) {
@@ -11,17 +18,7 @@ if (!projectId) {
   )
 }
 
-// Solida is intentionally scoped to the Sepolia thesis demo. Enabling a network
-// without configured assets and protocol addresses would make it look supported
-// while every feature remains unavailable.
 export const chains = [sepolia] as const satisfies readonly [Chain, ...Chain[]]
-
-const metadata = {
-  name: 'Solida',
-  description: 'Stablecoin wallet demo for USDC, USDT and DAI on Sepolia',
-  url: window.location.origin,
-  icons: [`${window.location.origin}/favicon.svg`],
-}
 
 export const wagmiConfig = defaultWagmiConfig({
   chains,
@@ -34,6 +31,8 @@ createWeb3Modal({
   projectId,
   enableAnalytics: false,
 })
+
+
 
 export const queryClient = new QueryClient()
 

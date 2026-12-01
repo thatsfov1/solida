@@ -182,3 +182,4 @@ contract UsernameRegistry {
     }
   }
 }
+

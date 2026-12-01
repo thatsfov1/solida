@@ -1,7 +1,5 @@
 import type { HistoryTransaction } from '../types/transaction'
 
-// Newest first. Falls back to blockNumber, then id, when timestamps are
-// equal or missing, so ordering stays deterministic across re-renders.
 function compareDescending(a: HistoryTransaction, b: HistoryTransaction): number {
   if (a.timestamp !== undefined && b.timestamp !== undefined && a.timestamp !== b.timestamp) {
     return b.timestamp - a.timestamp
@@ -13,8 +11,6 @@ function compareDescending(a: HistoryTransaction, b: HistoryTransaction): number
   return a.id < b.id ? 1 : -1
 }
 
-// Dedupes by the source-specific `id` only - never by tx hash alone, since a
-// single transaction can carry multiple distinct transfer or protocol events.
 export function sortAndDedupe(transactions: readonly HistoryTransaction[]): HistoryTransaction[] {
   const byId = new Map<string, HistoryTransaction>()
   for (const tx of transactions) {
@@ -22,3 +18,5 @@ export function sortAndDedupe(transactions: readonly HistoryTransaction[]): Hist
   }
   return Array.from(byId.values()).sort(compareDescending)
 }
+
+
