@@ -2,7 +2,12 @@ import type { UseTransactionHistoryResult } from '../../hooks/useTransactionHist
 import { formatRelativeTime } from '../../utils/formatRelativeTime'
 import { formatSignedByOperation } from '../../utils/signedAmount'
 import { shortenHash } from '../../utils/shortenHash'
-import { deriveAaveSourceStatus, deriveTransferSourceStatus, type SourceStatus } from '../../utils/historySourceStatus'
+import {
+  deriveAaveSourceStatus,
+  deriveTransferSourceStatus,
+  describeIncompleteHistory,
+  type SourceStatus,
+} from '../../utils/historySourceStatus'
 import { filterTransactions, type HistoryFilter } from '../../utils/transactionFilter'
 import type { HistoryOperation } from '../../types/transaction'
 import CopyButton from '../ui/CopyButton'
@@ -44,6 +49,7 @@ function TransactionHistory({ filter, setFilter, transactions, combined, transfe
   const isLoading = transfer.isLoading || (!aave.isUnavailable && aave.isLoading)
   const transferStatus = deriveTransferSourceStatus(transfer)
   const aaveStatus = deriveAaveSourceStatus(aave)
+  const incompleteMessage = describeIncompleteHistory(transferStatus, aaveStatus)
 
   return (
     <Panel wide>
@@ -115,11 +121,21 @@ function TransactionHistory({ filter, setFilter, transactions, combined, transfe
         ))}
       </div>
 
+      {incompleteMessage && (
+        <p className="mb-3 text-[12px] text-warning" role="status">
+          {incompleteMessage}
+        </p>
+      )}
+
       <div aria-live="polite">
         {isLoading && transactions.length === 0 ? (
           <PanelMessage>Loading transaction history…</PanelMessage>
         ) : transactions.length === 0 ? (
-          <PanelMessage>No transactions found.</PanelMessage>
+          <PanelMessage>
+            {incompleteMessage
+              ? 'No transactions to show from the sources that are available.'
+              : 'No transactions found.'}
+          </PanelMessage>
         ) : (
           <ul className="flex flex-col">
             {transactions.map((tx) => {

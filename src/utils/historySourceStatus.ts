@@ -33,3 +33,32 @@ export function deriveAaveSourceStatus(input: {
   if (input.isLoading) return { label: 'loading', text: 'Loading' }
   return { label: 'ready', text: 'Ready' }
 }
+
+const PROBLEM_LABELS: readonly SourceStatusLabel[] = ['error', 'unavailable', 'requires_configuration']
+
+function hasProblem(status: SourceStatus): boolean {
+  return PROBLEM_LABELS.includes(status.label)
+}
+
+function describeProblem(source: 'transfer' | 'Aave', status: SourceStatus): string {
+  const name = source === 'transfer' ? 'transfer history' : 'Aave history'
+  if (status.label === 'error') return `${name} failed to load`
+  if (status.label === 'requires_configuration') return `${name} is not configured`
+  return `${name} is unavailable`
+}
+
+// A one-line warning for the History list when at least one source is in
+// error / unavailable / requires_configuration, so a partial list is never
+// mistaken for the complete history. Null when both sources are healthy
+// (ready or still loading).
+export function describeIncompleteHistory(transfer: SourceStatus, aave: SourceStatus): string | null {
+  const transferBad = hasProblem(transfer)
+  const aaveBad = hasProblem(aave)
+
+  if (transferBad && aaveBad) {
+    return `No history can be shown - ${describeProblem('transfer', transfer)} and ${describeProblem('Aave', aave)}.`
+  }
+  if (transferBad) return `Showing Aave operations only - ${describeProblem('transfer', transfer)}.`
+  if (aaveBad) return `Showing transfers only - ${describeProblem('Aave', aave)}.`
+  return null
+}
