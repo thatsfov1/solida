@@ -65,4 +65,3 @@ export function describeContractError(error: unknown): string {
 
   return 'Transaction failed. Please try again.'
 }
-

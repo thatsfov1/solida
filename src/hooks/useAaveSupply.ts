@@ -161,7 +161,7 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
     [publicClient, writeSupply],
   )
 
-  
+  // Once the approval transaction confirms, fire the queued supply call.
   useEffect(() => {
     if (phase === 'approve' && approveReceiptStatus === 'success' && pendingSupplyRef.current) {
       const { token, amount, onBehalfOf } = pendingSupplyRef.current
@@ -233,7 +233,7 @@ export function useAaveSupply(options: UseAaveSupplyOptions = {}): UseAaveSupply
   ])
 
   function supply({ token, amount, onBehalfOf, allowance }: AaveSupplyParams) {
-
+    // Ignore duplicate submissions while a flow is already active.
     if (phase !== 'idle') return
     setSimulateError(undefined)
 

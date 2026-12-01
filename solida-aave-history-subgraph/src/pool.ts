@@ -10,6 +10,9 @@ export function handleSupply(event: SupplyEvent): void {
   let entity = new AaveOperation(operationId(event.transaction.hash, event.logIndex))
 
   entity.operation = "supply"
+  // onBehalfOf, not the msg.sender `user` param: onBehalfOf is who actually
+  // receives the aToken position, which is what the frontend's per-user
+  // history/net-principal calculation needs.
   entity.user = event.params.onBehalfOf
   entity.asset = event.params.reserve
   entity.amount = event.params.amount
