@@ -6,9 +6,11 @@ import { PanelMessage } from '../ui/Panel'
 
 interface ConnectWalletButtonProps {
   className?: string
+  // Navbar use: shows a shorter label below 640px (full text stays in aria-label).
+  compact?: boolean
 }
 
-function ConnectWalletButton({ className = BTN }: ConnectWalletButtonProps) {
+function ConnectWalletButton({ className = BTN, compact = false }: ConnectWalletButtonProps) {
   const { open } = useWeb3Modal()
   const { isConnecting } = useConnection()
   const [errorMessage, setErrorMessage] = useState<string | undefined>()
@@ -24,8 +26,23 @@ function ConnectWalletButton({ className = BTN }: ConnectWalletButtonProps) {
 
   return (
     <div className="grid gap-1.5">
-      <button type="button" className={className} onClick={handleConnect} disabled={isConnecting}>
-        {isConnecting ? 'Connecting…' : 'Connect wallet'}
+      <button
+        type="button"
+        className={className}
+        onClick={handleConnect}
+        disabled={isConnecting}
+        aria-label={compact ? (isConnecting ? 'Connecting…' : 'Connect wallet') : undefined}
+      >
+        {isConnecting ? (
+          'Connecting…'
+        ) : compact ? (
+          <>
+            <span className="max-sm:hidden">Connect wallet</span>
+            <span className="sm:hidden">Connect</span>
+          </>
+        ) : (
+          'Connect wallet'
+        )}
       </button>
       {errorMessage && (
         <PanelMessage variant="error" role="alert">
