@@ -41,6 +41,15 @@ function ConnectWallet() {
       <button type="button" className={cx(BTN_GHOST, 'max-sm:hidden')} onClick={() => disconnect()}>
         Disconnect
       </button>
+      <button
+        type="button"
+        className="flex sm:hidden items-center justify-center w-8 h-8 shrink-0 rounded-lg border border-border bg-transparent text-text-h text-base leading-none cursor-pointer focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+        aria-label="Disconnect"
+        title="Disconnect"
+        onClick={() => disconnect()}
+      >
+        <span aria-hidden="true">⏻</span>
+      </button>
     </div>
   )
 }
