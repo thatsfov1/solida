@@ -1,5 +1,6 @@
 import { createWeb3Modal, defaultWagmiConfig } from '@web3modal/wagmi/react'
 import { QueryClient } from '@tanstack/react-query'
+import { http } from 'wagmi'
 import { sepolia } from 'wagmi/chains'
 import type { Chain } from 'viem'
 
@@ -23,10 +24,17 @@ const metadata = {
   icons: [`${window.location.origin}/favicon.svg`],
 }
 
+const sepoliaRpcUrl = import.meta.env.VITE_SEPOLIA_RPC_URL
+
 export const wagmiConfig = defaultWagmiConfig({
   chains,
   projectId,
   metadata,
+  // Omit the key entirely when unset: `transports: undefined` would override
+  // Web3Modal's default transports.
+  ...(sepoliaRpcUrl && {
+    transports: { [sepolia.id]: http(sepoliaRpcUrl) },
+  }),
   // Explicit connector set: WalletConnect, injected and EIP-6963 only.
   // Coinbase and the email/social auth connector are turned off (see
   // @web3modal/base .../wagmi/utils/defaultConfig.js: `enableCoinbase`, and
