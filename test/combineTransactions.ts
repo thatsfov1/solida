@@ -59,4 +59,31 @@ describe("sortAndDedupe", () => {
     const result = sortAndDedupe([first, second]);
     assert.equal(result.length, 2);
   });
+
+  it("drops an Etherscan transfer sharing its tx hash with an Aave supply", () => {
+    const transfer = makeTx({ id: "etherscan:0xabc", hash: "0xABC" });
+    const supply = makeTx({
+      id: "aave-subgraph:1",
+      hash: "0xabc",
+      category: "staking",
+      operation: "supply",
+      source: "aave-subgraph",
+    });
+    const result = sortAndDedupe([transfer, supply]);
+    assert.deepEqual(result.map((tx) => tx.id), ["aave-subgraph:1"]);
+  });
+
+  it("keeps an Etherscan transfer with no matching Aave operation", () => {
+    const transfer = makeTx({ id: "etherscan:0xdef", hash: "0xdef", timestamp: 2000 });
+    const supply = makeTx({
+      id: "aave-subgraph:1",
+      hash: "0xabc",
+      category: "staking",
+      operation: "supply",
+      source: "aave-subgraph",
+      timestamp: 1000,
+    });
+    const result = sortAndDedupe([transfer, supply]);
+    assert.deepEqual(result.map((tx) => tx.id), ["etherscan:0xdef", "aave-subgraph:1"]);
+  });
 });

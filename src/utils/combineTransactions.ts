@@ -13,11 +13,22 @@ function compareDescending(a: HistoryTransaction, b: HistoryTransaction): number
   return a.id < b.id ? 1 : -1
 }
 
-// Dedupes by the source-specific `id` only - never by tx hash alone, since a
-// single transaction can carry multiple distinct transfer or protocol events.
+// A supply/withdraw also moves the stablecoin to/from the aToken, so Etherscan
+// reports it as a transfer too. The Aave operation is the one worth showing.
+// With no Aave operations (e.g. subgraph unavailable) every transfer is kept.
+function dropAaveTransfers(transactions: readonly HistoryTransaction[]): HistoryTransaction[] {
+  const aaveHashes = new Set(
+    transactions.filter((tx) => tx.source === 'aave-subgraph').map((tx) => tx.hash.toLowerCase()),
+  )
+  return transactions.filter((tx) => tx.source !== 'etherscan' || !aaveHashes.has(tx.hash.toLowerCase()))
+}
+
+// Drops Etherscan transfers already covered by an Aave operation, then dedupes
+// by the source-specific `id` only - not by tx hash, since a single transaction
+// can carry multiple distinct transfer or protocol events.
 export function sortAndDedupe(transactions: readonly HistoryTransaction[]): HistoryTransaction[] {
   const byId = new Map<string, HistoryTransaction>()
-  for (const tx of transactions) {
+  for (const tx of dropAaveTransfers(transactions)) {
     byId.set(tx.id, tx)
   }
   return Array.from(byId.values()).sort(compareDescending)
