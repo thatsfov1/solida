@@ -35,7 +35,8 @@ jobs:
 
   subgraph:
     name: Subgraph tests (Matchstick)
-    runs-on: ubuntu-latest
+    # Matchstick 0.6.0 has no binary for the newer ubuntu-latest image.
+    runs-on: ubuntu-22.04
     defaults:
       run:
         working-directory: solida-aave-history-subgraph
