@@ -35,3 +35,9 @@
 temp.ts
 FAKTY_*.md
 zrodla.md
+
+# Local tooling files
+.agents/
+.claude
+AGENTS.md
+CLAUDE.md
